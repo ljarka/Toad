@@ -63,3 +63,5 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 - JDK 21, Android SDK, `local.properties` with `sdk.dir` (gitignored).
 - Supabase project credentials in `local.properties`: `supabase.url`, `supabase.anon_key` (gitignored).
 - AVD: `Medium_Phone_API_35`, start with `emulator -avd Medium_Phone_API_35 &`.
+- Code intelligence: MCP `serena` (`.serena/project.yml`, `kotlin`) — prefer symbol lookup,
+  references and symbol-level edits over grep/full-file reads.
