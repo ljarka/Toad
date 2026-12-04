@@ -69,6 +69,21 @@ data class MapPhotoDto(
 )
 
 /**
+ * Postgrest DTO for the `trips` table (T-013).
+ */
+@Serializable
+data class TripDto(
+    val id: String,
+    @SerialName("user_id")
+    val userId: String,
+    val route: String? = null,
+    @SerialName("distance_m")
+    val distanceM: Double? = null,
+    @SerialName("duration_ms")
+    val durationMs: Long? = null,
+)
+
+/**
  * Postgrest DTO for `mushroom_photos` table (`0001_initial_schema.sql`).
  */
 @Serializable

@@ -40,6 +40,7 @@ import com.github.ljarka.toad.ui.photo.PhotoUploadScreen
 import com.github.ljarka.toad.ui.species.SpeciesDetailScreen
 import com.github.ljarka.toad.ui.species.SpeciesListScreen
 import com.github.ljarka.toad.ui.theme.ToadTheme
+import com.github.ljarka.toad.ui.trip.TripScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -124,7 +125,7 @@ private fun AppNavGraph() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val showBottomBar = currentRoute == "home" || currentRoute == "map" || currentRoute == "speciesList"
+    val showBottomBar = currentRoute == "home" || currentRoute == "map" || currentRoute == "speciesList" || currentRoute == "trip"
 
     Scaffold(
         bottomBar = {
@@ -159,6 +160,18 @@ private fun AppNavGraph() {
                         selected = currentRoute == "speciesList",
                         onClick = {
                             navController.navigate("speciesList") {
+                                popUpTo("home") { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Default.Place, contentDescription = "Wycieczka") },
+                        label = { Text("Wycieczka") },
+                        selected = currentRoute == "trip",
+                        onClick = {
+                            navController.navigate("trip") {
                                 popUpTo("home") { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
@@ -223,6 +236,11 @@ private fun AppNavGraph() {
                         onBack = { navController.popBackStack() },
                     )
                 }
+            }
+            composable("trip") {
+                TripScreen(
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
     }

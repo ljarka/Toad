@@ -1,2 +1,2 @@
-// TODO(ui/trip): implemented in upcoming task — see app/AGENTS.md
+// ui/trip: TripScreen, TripViewModel, TripMapOverlay — GPS route recording (T-013)
 package com.github.ljarka.toad.ui.trip
