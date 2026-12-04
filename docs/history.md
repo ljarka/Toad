@@ -2,6 +2,7 @@
 
 | Date | Task | Description |
 |---|---|---|
+| 2026-12-04 | — | Merged parallel T-013 implementation from another session (`bc95b3c`/`358fdf2`): kept the tested local implementation (detail screen, tests, migration 0004, browse-first integration), removed duplicate `TripSessionManager`, kept `ToadApp` notification-channel creation (`a6d5fdc`) |
 | 2026-12-04 | T-013 | GPS trip recording: `TripRecordingService` (foreground, LocationManager 5 s/5 m, 30 s notification), Room v4 `trip_waypoints`, `TripRecordingManager` session, live polyline + trip detail with stats and Supabase save, map FAB entry gated by `requireLogin`, migration `0004_trip_distance.sql`, unit tests (`da9924f`) |
 | 2026-12-04 | T-005 | Browse-first guest mode (ADR-0008): single nav graph starting at `home`, "Zaloguj się" in feed top bar for guests, `requireLogin(...)` gates photo upload/profile with `login?returnRoute=...`, sign-in returns to `returnRoute`, sign-out returns to feed (`41cbe12`) |
 | 2026-11-27 | T-012 | Probability display on home + map: `ProbabilityGauge` (animated Canvas arc), `ProbabilityCard` with label/score/expandable factor breakdown, `ProbabilityHeatLayer` on map with 3×3 grid viewport sampling and toggle chip (`8a74702`) |
