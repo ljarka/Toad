@@ -1,6 +1,6 @@
 # Toad — Project Status
 
-_Last updated: 2026-11-16_
+_Last updated: 2026-12-04_
 
 ## Task Queue
 
@@ -10,14 +10,14 @@ _Last updated: 2026-11-16_
 | T-002 | MapLibre spike | done | Etap 0 |
 | T-003 | Open-Meteo API spike | done | Etap 0 |
 | T-004 | Repo, CI, DB schema | done | Etap 1 |
-| T-005 | Auth (login/register/profile) | in-progress (browse-first ADR-0008 pending) | Etap 2 |
+| T-005 | Auth (login/register/profile) | done (`71170f2`, `41cbe12` browse-first) | Etap 2 |
 | T-006 | Species database (Room + FTS4) | done (`d13200a`) | Etap 3 |
 | T-007 | Species guide screen | done (`72209d9`) | Etap 3 |
-| T-008 | Home feed | ready | Etap 4 |
-| T-009 | Photo upload | ready | Etap 5 |
-| T-010 | Community photo map | ready | Etap 5 |
-| T-011 | Mushroom probability engine | ready | Etap 6 |
-| T-012 | Probability display (UI) | ready | Etap 6 |
+| T-008 | Home feed | done (`89eab88`) | Etap 4 |
+| T-009 | Photo upload | done (`cbcad29`) | Etap 5 |
+| T-010 | Community photo map | done (`3a6e81f`) | Etap 5 |
+| T-011 | Mushroom probability engine | done (`8daa784`) | Etap 6 |
+| T-012 | Probability display (UI) | done (`8a74702`) | Etap 6 |
 | T-013 | GPS route recording | ready | Etap 7 |
 | T-014 | Car location marker | ready | Etap 7 |
 | T-015 | Trip photos attached to route | ready | Etap 7 |

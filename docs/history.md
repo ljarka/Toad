@@ -2,6 +2,7 @@
 
 | Date | Task | Description |
 |---|---|---|
+| 2026-12-04 | T-005 | Browse-first guest mode (ADR-0008): single nav graph starting at `home`, "Zaloguj się" in feed top bar for guests, `requireLogin(...)` gates photo upload/profile with `login?returnRoute=...`, sign-in returns to `returnRoute`, sign-out returns to feed (`41cbe12`) |
 | 2026-11-27 | T-012 | Probability display on home + map: `ProbabilityGauge` (animated Canvas arc), `ProbabilityCard` with label/score/expandable factor breakdown, `ProbabilityHeatLayer` on map with 3×3 grid viewport sampling and toggle chip (`8a74702`) |
 |---|---|---|
 | 2026-11-11 | T-002 | MapLibre + GPS track recording spike: OSM tiles, location component, polyline track, car marker, photo clustering — verified compiles with MapLibre 11.8.0 |

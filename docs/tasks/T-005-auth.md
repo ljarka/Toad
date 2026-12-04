@@ -1,6 +1,6 @@
 # T-005 — Auth: login, register, profile
 
-**Status:** in-progress (initial auth `71170f2` done; browse-first ADR-0008 pending in `MainActivity.kt`)  
+**Status:** done (`71170f2` initial auth; `41cbe12` browse-first ADR-0008)  
 **Phase:** Etap 2  
 **Depends on:** T-004
 
@@ -84,19 +84,19 @@ Add this SQL to `supabase/migrations/0002_auth_trigger.sql`.
 
 ## Acceptance criteria
 
-### Browse-first (new requirement)
-- [ ] App opens to home feed without requiring login
-- [ ] Community map and species guide are accessible without login
-- [ ] “Sign in” entry point visible in the top bar for unauthenticated users
-- [ ] Tapping an auth-gated action (e.g. upload photo) navigates to `LoginScreen` with `returnRoute`
-- [ ] After successful login, app navigates back to `returnRoute`
-- [ ] “Sign out” navigates back to feed (not to login screen)
+### Browse-first (ADR-0008, `41cbe12`)
+- [x] App opens to home feed without requiring login
+- [x] Community map and species guide are accessible without login
+- [x] “Sign in” entry point visible in the top bar for unauthenticated users
+- [x] Tapping an auth-gated action (e.g. upload photo) navigates to `LoginScreen` with `returnRoute`
+- [x] After successful login, app navigates back to `returnRoute`
+- [x] “Sign out” navigates back to feed (not to login screen)
 
 ### Auth basics (done)
 - [x] User can register with email + password + username
 - [x] User can log in and is redirected to home feed
 - [x] Session persists across app kill/restart (via `supabase.auth.sessionStatus`)
-- [x] "Sign out" clears session and navigates to login
+- [x] "Sign out" clears session and navigates to feed (browse-first, superseded the old "to login" behavior)
 - [x] Profile screen shows username, email, trip count, and photo count
 - [x] Invalid email / password / username → inline validation error
 - [x] Wrong password → "Invalid credentials" snackbar

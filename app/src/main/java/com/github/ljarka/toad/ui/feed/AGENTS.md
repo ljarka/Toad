@@ -5,7 +5,7 @@ Probability display on home screen (T-012): gauge card between season section an
 
 ## Files
 
-- `FeedScreen.kt` — main composable; uses `PullToRefreshBox`, infinite scroll, realtime prepend.
+- `FeedScreen.kt` — main composable; uses `PullToRefreshBox`, infinite scroll, realtime prepend. Top bar shows "Zaloguj się" for guests (`isAuthenticated`/`onSignIn` params) or the profile icon for signed-in users (ADR-0008).
 - `FeedViewModel.kt` — `FeedState` + pagination (`loadMore`) + pull-to-refresh + realtime via `SupabaseClient.channel`; loads probability via `ProbabilityRepository` for Warsaw (52.2, 21.0) on init.
 - `SeasonCard.kt` — `SeasonSection` header with current-month species in a `LazyRow`.
 - `FeedPhotoCard.kt` — community photo card: avatar initial, photo placeholder, species tag, relative time.
