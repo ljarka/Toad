@@ -18,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -38,6 +39,8 @@ fun FeedScreen(
     onOpenProfile: () -> Unit,
     onNavigateToSpeciesDetail: (Int) -> Unit,
     onAddPhoto: () -> Unit = {},
+    isAuthenticated: Boolean = false,
+    onSignIn: () -> Unit = {},
     viewModel: FeedViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -59,8 +62,14 @@ fun FeedScreen(
             TopAppBar(
                 title = { Text("Toad") },
                 actions = {
-                    IconButton(onClick = onOpenProfile) {
-                        Icon(Icons.Default.Person, contentDescription = "Profil")
+                    if (isAuthenticated) {
+                        IconButton(onClick = onOpenProfile) {
+                            Icon(Icons.Default.Person, contentDescription = "Profil")
+                        }
+                    } else {
+                        TextButton(onClick = onSignIn) {
+                            Text("Zaloguj się")
+                        }
                     }
                 },
             )
