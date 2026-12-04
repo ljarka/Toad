@@ -38,6 +38,8 @@ import com.github.ljarka.toad.ui.photo.PhotoUploadScreen
 import com.github.ljarka.toad.ui.species.SpeciesDetailScreen
 import com.github.ljarka.toad.ui.species.SpeciesListScreen
 import com.github.ljarka.toad.ui.theme.ToadTheme
+import com.github.ljarka.toad.ui.trip.TripDetailScreen
+import com.github.ljarka.toad.ui.trip.TripScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -210,7 +212,30 @@ private fun AppNavGraph(
                 )
             }
             composable("map") {
-                MapScreen()
+                MapScreen(
+                    onStartTrip = { requireLogin("trip") },
+                )
+            }
+            composable("trip") {
+                LaunchedEffect(sessionState) {
+                    if (sessionState !is AuthSessionState.Authenticated) {
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                }
+                TripScreen(
+                    onTripEnded = { tripId ->
+                        navController.navigate("tripDetail/$tripId") {
+                            popUpTo("home")
+                            launchSingleTop = true
+                        }
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("tripDetail/{tripId}") {
+                TripDetailScreen(
+                    onBack = { navController.popBackStack("home", inclusive = false) },
+                )
             }
             composable("photoUpload") {
                 LaunchedEffect(sessionState) {

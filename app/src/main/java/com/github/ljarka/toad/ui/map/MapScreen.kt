@@ -6,7 +6,11 @@ import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -57,27 +61,11 @@ private const val LAYER_CLUSTERS = "cluster-circles"
 private const val LAYER_CLUSTER_COUNT = "cluster-count"
 private const val LAYER_PINS = "photo-pins"
 
-private val MAP_STYLE_JSON = """
-{
-  "version": 8,
-  "glyphs": "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
-  "sources": {
-    "osm": {
-      "type": "raster",
-      "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      "tileSize": 256,
-      "maxzoom": 19,
-      "attribution": "© OpenStreetMap contributors"
-    }
-  },
-  "layers": [
-    { "id": "osm", "type": "raster", "source": "osm" }
-  ]
-}
-""".trimIndent()
-
 @Composable
-fun MapScreen(viewModel: MapViewModel = hiltViewModel()) {
+fun MapScreen(
+    viewModel: MapViewModel = hiltViewModel(),
+    onStartTrip: () -> Unit = {},
+) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -136,6 +124,15 @@ fun MapScreen(viewModel: MapViewModel = hiltViewModel()) {
             label = { Text("Pokaż prawdopodobieństwo") },
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .padding(start = 16.dp, bottom = 88.dp),
+        )
+
+        ExtendedFloatingActionButton(
+            onClick = onStartTrip,
+            icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
+            text = { Text("Rozpocznij wycieczkę") },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
                 .padding(16.dp),
         )
     }
@@ -165,7 +162,7 @@ private fun setupMap(
     onSourceReady: (GeoJsonSource) -> Unit,
     onStyleReady: (Style) -> Unit,
 ) {
-    map.setStyle(Style.Builder().fromJson(MAP_STYLE_JSON)) { style ->
+    map.setStyle(Style.Builder().fromJson(OSM_MAP_STYLE_JSON)) { style ->
         enableLocationIfGranted(map, context, style)
 
         val source = GeoJsonSource(

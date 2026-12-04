@@ -69,6 +69,27 @@ data class MapPhotoDto(
 )
 
 /**
+ * Postgrest DTO for `trips` table (`0001_initial_schema.sql`, `0004_trip_distance.sql`).
+ * `route` is EWKT (`SRID=4326;LINESTRING(lon lat, ...)`) accepted by PostGIS via Postgrest.
+ */
+@Serializable
+data class TripDto(
+    val id: String,
+    @SerialName("user_id")
+    val userId: String,
+    val title: String? = null,
+    @SerialName("started_at")
+    val startedAt: String,
+    @SerialName("ended_at")
+    val endedAt: String? = null,
+    val route: String? = null,
+    @SerialName("distance_m")
+    val distanceM: Double? = null,
+    @SerialName("is_public")
+    val isPublic: Boolean = false,
+)
+
+/**
  * Postgrest DTO for `mushroom_photos` table (`0001_initial_schema.sql`).
  */
 @Serializable
