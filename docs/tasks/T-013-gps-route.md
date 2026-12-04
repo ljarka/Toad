@@ -1,6 +1,6 @@
 # T-013 — GPS route recording
 
-**Status:** ready  
+**Status:** in-progress (`da9924f` implemented; manual E2E verification pending — see below)  
 **Phase:** Etap 7  
 **Depends on:** T-002, T-005
 
@@ -93,4 +93,33 @@ Request at runtime with Accompanist permissions before starting the service.
 - [ ] Persistent notification shows distance and elapsed time
 - [ ] Foreground service survives screen off for at least 30 minutes
 - [ ] Route saves to Supabase when user ends the trip
-- [ ] Distance and duration correctly calculated
+- [x] Distance and duration correctly calculated (`TripRouteUtilsTest`, `TripSessionTest`)
+
+## Implementation notes (`da9924f`)
+
+- `data/trip/`: `TripWaypointEntity` + `TripWaypointDao` (Room v4, schema `4.json`),
+  `TripRouteUtils` (haversine, elevation gain, EWKT LineString with 500-point downsampling),
+  `TripRecordingManager` (singleton session StateFlow), `TripRepository` (save to `trips`), `TripModule`.
+- `service/TripRecordingService`: foreground service (`FOREGROUND_SERVICE_TYPE_LOCATION`),
+  `LocationManager` GPS 5 s / 5 m, notification "Nagrywanie trasy · …" refreshed every 30 s,
+  pause/resume excludes paused time from elapsed.
+- `ui/trip/`: `TripScreen` (start/pauza/wznów/zakończ + live polyline + stats),
+  `TripDetailScreen` (static route, stats, "Zapisz wycieczkę"), `TripMapOverlay`
+  (source `trip-route`, 4dp `#2E5E3A` line, opacity 0.85).
+- `ui/map/`: shared `OSM_MAP_STYLE_JSON` (`MapStyles.kt`) + `ForestMapView` composable;
+  map screen FAB "Rozpocznij wycieczkę" → `requireLogin("trip")` (ADR-0008).
+- Migration `0004_trip_distance.sql` adds `trips.distance_m` (`route` already existed in 0001).
+
+## Remaining manual verification (blocked on external steps)
+
+1. **Apply `supabase/migrations/0004_trip_distance.sql`** in the Supabase SQL Editor
+   (no CLI configured). Until then, saving a trip fails on the missing `distance_m` column.
+2. **Confirmed test account** — "Confirm email" is enabled; register + click the e-mail link.
+3. Emulator E2E: log in → Mapa → "Rozpocznij wycieczkę" → grant location/notification permissions →
+   `adb emu geo fix <lon> <lat>` a few times → verify polyline + notification → Zakończ →
+   detail stats → "Zapisz wycieczkę" → row in `trips`.
+4. Screen-off endurance (30 min) with a real device or emulator battery settings.
+
+Verified so far: `./scripts/verify.sh --quick` green (lint, unit tests, Paparazzi);
+emulator smoke test: guest opens feed ("Zaloguj się" in top bar), map FAB routes guest to
+`LoginScreen` with `returnRoute=trip`.
