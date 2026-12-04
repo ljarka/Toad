@@ -109,6 +109,9 @@ Request at runtime with Accompanist permissions before starting the service.
 - `ui/map/`: shared `OSM_MAP_STYLE_JSON` (`MapStyles.kt`) + `ForestMapView` composable;
   map screen FAB "Rozpocznij wycieczkę" → `requireLogin("trip")` (ADR-0008).
 - Migration `0004_trip_distance.sql` adds `trips.distance_m` (`route` already existed in 0001).
+- A parallel implementation from another session (`bc95b3c`, marked done in `358fdf2`) was merged
+  and superseded by this one: its `TripSessionManager` duplicate removed, its `duration_ms` insert
+  dropped (column never existed in the schema); its `ToadApp` notification-channel creation kept.
 
 ## Remaining manual verification (blocked on external steps)
 

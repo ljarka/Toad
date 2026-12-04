@@ -247,7 +247,7 @@ class TripRecordingService : Service() {
         const val ACTION_STOP = "com.github.ljarka.toad.trip.STOP"
         const val EXTRA_TRIP_ID = "trip_id"
 
-        private const val CHANNEL_ID = "trip_recording"
+        const val CHANNEL_ID = "trip_recording"
         private const val NOTIFICATION_ID = 1001
     }
 }
