@@ -25,7 +25,7 @@ Tasks in priority order. Take the first `ready` task without an owner request.
 | [T-010](T-010-community-map.md) | Community photo map | `done` (`3a6e81f`) | Etap 5 |
 | [T-011](T-011-probability.md) | Mushroom probability engine | `done` (`8daa784`) | Etap 6 |
 | [T-012](T-012-probability-ui.md) | Probability display on home + map | `done` (`8a74702`) | Etap 6 |
-| [T-013](T-013-gps-route.md) | Trip: GPS route recording | `ready` | Etap 7 |
+| [T-013](T-013-gps-route.md) | Trip: GPS route recording | `done` (`bc95b3c`) | Etap 7 |
 | [T-014](T-014-car-marker.md) | Trip: car location marker | `ready` | Etap 7 |
 | [T-015](T-015-trip-photos.md) | Trip: attach photos to route | `ready` | Etap 7 |
 | [T-016](T-016-trip-history.md) | Trip history list + detail | `ready` | Etap 7 |

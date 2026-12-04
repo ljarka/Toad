@@ -1,6 +1,6 @@
 # T-013 — GPS route recording
 
-**Status:** ready  
+**Status:** done (`bc95b3c`)  
 **Phase:** Etap 7  
 **Depends on:** T-002, T-005
 
