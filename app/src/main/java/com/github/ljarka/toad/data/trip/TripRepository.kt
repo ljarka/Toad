@@ -3,6 +3,7 @@ package com.github.ljarka.toad.data.trip
 import com.github.ljarka.toad.data.supabase.AuthRepository
 import com.github.ljarka.toad.data.supabase.TripDto
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
 import java.time.Instant
 import javax.inject.Inject
@@ -37,5 +38,11 @@ class TripRepository @Inject constructor(
                 isPublic = false,
             ),
         )
+    }.recoverCatching { e ->
+        // 42501 = missing table GRANTs for the API role (see 0005_api_grants.sql), not an RLS violation.
+        if (e is PostgrestRestException && e.statusCode == 42501) {
+            error("Brak uprawnień do zapisu wycieczki w bazie — zastosuj migrację 0005_api_grants.sql w Supabase SQL Editor")
+        }
+        throw e
     }
 }
