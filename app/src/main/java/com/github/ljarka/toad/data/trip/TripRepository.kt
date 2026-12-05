@@ -38,6 +38,7 @@ class TripRepository @Inject constructor(
                 isPublic = false,
             ),
         )
+        Unit
     }.recoverCatching { e ->
         // 42501 = missing table GRANTs for the API role (see 0005_api_grants.sql), not an RLS violation.
         if (e is PostgrestRestException && e.statusCode == 42501) {
