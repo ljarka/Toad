@@ -2,6 +2,7 @@
 
 | Date | Task | Description |
 |---|---|---|
+| 2026-12-05 | — | Feed photos now load from Supabase Storage and owners can delete their photo and thumbnail with confirmation; release `v0.5.0` |
 | 2026-12-05 | T-014 | Review fixes: car FAB uses a fresh fix only (`data/location/CurrentLocationProvider`, last-known ≤ 2 min else one-shot GPS→network); asks for location permission instead of reporting "no GPS"; no unconfirmed overwrite before DataStore loads (`CarPinState.Loading`); car messages as ViewModel state (snackbar via one long-lived collector). E2E on emulator: permission prompt → deny snackbar → grant → replace confirmation → fresh fix saved; no-pin FAB saves without sheet (fresh one-shot fix, spinner while waiting); pin persists across emulator restart. Note: `6211d4c` also replaced the trip live-map zoom with first-fix `newLatLngZoom(…, 15)` (`TripScreen`) |
 | 2026-12-05 | T-013 | Full E2E closed: live polyline at street zoom, pause/resume, 30 min screen-off endurance (service alive, "2.3 km · 00:31:25"); task done |
 | 2026-12-05 | T-014 | Car location marker: DataStore pin, long-press + FAB save, replace confirmation, info/delete sheets, restart persistence — all E2E verified (`6211d4c`); release `v0.4.0` (`toad-v0.4.0.apk`) |

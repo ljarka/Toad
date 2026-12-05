@@ -54,4 +54,21 @@ class PhotoRepository @Inject constructor(
         }
         throw e
     }
+
+    suspend fun deletePhoto(photo: FeedPhotoDto): Result<Unit> = runCatching {
+        val userId = authRepository.currentUserOrNull()?.userId
+            ?: error("Not authenticated")
+        require(photo.userId == userId) { "Cannot delete another user's photo" }
+        val path = photo.storagePath
+        require(path.startsWith("$userId/")) { "Invalid photo storage path" }
+
+        val thumbnailPath = path.removeSuffix(".jpg") + "_thumb.jpg"
+        supabase.storage.from("mushroom-photos").delete(listOf(path, thumbnailPath))
+        supabase.from("mushroom_photos").delete {
+            filter {
+                eq("id", requireNotNull(photo.id))
+                eq("user_id", userId)
+            }
+        }
+    }
 }

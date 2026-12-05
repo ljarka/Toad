@@ -8,6 +8,7 @@ import com.github.ljarka.toad.data.species.SpeciesDao
 import com.github.ljarka.toad.data.species.SpeciesEntity
 import com.github.ljarka.toad.data.supabase.FeedPhotoDto
 import com.github.ljarka.toad.data.supabase.FeedRepository
+import com.github.ljarka.toad.data.supabase.PhotoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.realtime.PostgresAction
@@ -33,6 +34,7 @@ data class FeedState(
 @HiltViewModel
 class FeedViewModel @Inject constructor(
     private val feedRepository: FeedRepository,
+    private val photoRepository: PhotoRepository,
     private val speciesDao: SpeciesDao,
     private val supabase: SupabaseClient,
     private val probabilityRepository: ProbabilityRepository,
@@ -109,6 +111,16 @@ class FeedViewModel @Inject constructor(
                     _state.update { it.copy(isLoading = false) }
                 }
             isLoadingMore = false
+        }
+    }
+
+    fun deletePhoto(photo: FeedPhotoDto) {
+        viewModelScope.launch {
+            photoRepository.deletePhoto(photo).onSuccess {
+                _state.update { state ->
+                    state.copy(photos = state.photos.filterNot { it.id == photo.id })
+                }
+            }
         }
     }
 

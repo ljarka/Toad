@@ -140,6 +140,7 @@ private fun AppNavGraph(
             composable("home") {
                 FeedScreen(
                     isAuthenticated = isAuthenticated,
+                    currentUserId = (sessionState as? AuthSessionState.Authenticated)?.userId,
                     onSignIn = {
                         navController.navigate("login?returnRoute=home") {
                             launchSingleTop = true
