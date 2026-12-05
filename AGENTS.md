@@ -31,14 +31,16 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 |---|---|---|
 | `app/ui/auth/` | Login, register, profile screens | done |
 | `app/ui/feed/` | Home feed: season mushrooms + community photos | done |
-| `app/ui/map/` | Community photo map, heatmap overlay | done |
-| `app/ui/trip/` | Trip planning, route recording, car marker, photo placement | in-progress (T-013, T-014 done; T-015–T-017 todo) |
+| `app/ui/map/` | Community photo map, heatmap overlay, car marker (T-014) | done |
+| `app/ui/trip/` | Trip planning, route recording, photo placement | in-progress (T-013 done; T-015–T-017 todo) |
 | `app/ui/history/` | Past trips list + detail | todo |
 | `app/ui/species/` | Species guide + detail | done |
 | `app/data/species/` | Room DB v4 + FTS4 species catalog (`species.json`) | done |
 | `app/data/supabase/` | Supabase client: auth, database, storage, realtime | in-progress (SDK + Auth + Profile done) |
 | `app/data/weather/` | Open-Meteo API client + local cache | in-progress (API client done) |
 | `app/data/probability/` | Mushroom occurrence probability engine | done |
+| `app/data/car/` | Car pin persistence (DataStore, local-only) | done |
+| `app/data/location/` | One-shot fresh current position (no stale fixes) | done |
 
 ## Architecture rules
 
@@ -62,7 +64,7 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 
 - JDK 21, Android SDK, `local.properties` with `sdk.dir` (gitignored).
 - Supabase project credentials in `local.properties`: `supabase.url`, `supabase.anon_key` (gitignored).
-- AVD: `Medium_Phone_API_35`, start with `emulator -avd Medium_Phone_API_35 &`.
+- AVD: `Medium_Phone_API_37.0`, start with `emulator -avd Medium_Phone_API_37.0 &`.
 - Direct Supabase Postgres maintenance: `scripts/db.sh apply | query "SQL" | confirm-user EMAIL |
   create-test-user EMAIL USERNAME PASSWORD` (needs `supabase.db_url` in `local.properties`,
   session-pooler connection string; see script header).

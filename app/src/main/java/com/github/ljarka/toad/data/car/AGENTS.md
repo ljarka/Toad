@@ -11,4 +11,5 @@ Car parking marker persistence (T-014). Local-only, per-device convenience — n
 ## Notes
 
 - DataStore dependency: `androidx.datastore:datastore-preferences` (version catalog `datastore`).
-- Consumed by `MapViewModel.carLocation` and rendered by `ui/map/CarMarkerOverlay.kt`.
+- Consumed by `MapViewModel.carPin` (`CarPinState.Loading` until DataStore answers) and rendered by
+  `ui/map/CarMarkerOverlay.kt`. Current-position fixes for the FAB come from `data/location/`.

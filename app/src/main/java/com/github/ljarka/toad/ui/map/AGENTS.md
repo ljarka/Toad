@@ -13,15 +13,21 @@ Probability heat layer (T-012): toggle chip adds a heatmap of mushroom probabili
 - `PhotoPinBottomSheet.kt` — `ModalBottomSheet` with photo thumbnail placeholder (🍄), species name, username avatar initial, relative timestamp, caption, and "Pokaż szczegóły" button.
 - `CarMarkerOverlay.kt` — car pin (T-014): GeoJSON source `car-source` + `SymbolLayer` `car-pin`
   (icon `ic_car_marker`, 1.5×, allowOverlap); `addCarLayer` / `updateCarSource`.
-- `MapStyles.kt` — shared `OSM_MAP_STYLE_JSON` (raster OSM tiles + glyphs), used by all map screens.
-- `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens).
 
 ## Car marker (T-014)
 
 - Long-press map → confirmation sheet ("Zaznacz lokalizację samochodu tutaj?" / "Zastąpić poprzednią
   lokalizację?") → `MapViewModel.saveCar`. Tap car pin → info sheet ("Samochód · Zapisany o HH:mm")
-  with "Usuń marker". Car FAB (above trip FAB) saves current GPS (`saveCarAtCurrentLocation`,
-  snackbar when no fix). State in `MapViewModel.carLocation` (DataStore, see `data/car/`).
+  with "Usuń marker". State: `MapViewModel.carPin: StateFlow<CarPinState>` (DataStore, see `data/car/`).
+- Car FAB (above trip FAB) → current position via `data/location/CurrentLocationProvider`
+  (`saveCarAtCurrentLocation`):
+  - no location permission → `RequestMultiplePermissions` (fine + coarse); on grant the location
+    component is enabled and the FAB action continues; on denial snackbar suggests long-press;
+  - while `CarPinState.Loading` the FAB does nothing — "not loaded yet" must never count as
+    "no pin", or a saved car would be overwritten without the replace confirmation;
+  - while locating (`carLocating`, up to ~20 s) the FAB shows a spinner and ignores taps;
+  - errors come back as `carMessage: StateFlow<CarMessage?>` (survives rotation), shown as a
+    snackbar and cleared with `consumeCarMessage()`.
 
 ## Architecture
 

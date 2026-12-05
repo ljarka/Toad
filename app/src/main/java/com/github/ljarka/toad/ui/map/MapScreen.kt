@@ -3,6 +3,8 @@ package com.github.ljarka.toad.ui.map
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,9 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -45,10 +49,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.github.ljarka.toad.data.location.CurrentLocationProvider
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.filterNotNull
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
@@ -92,22 +98,57 @@ fun MapScreen(
     onStartTrip: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val carLocation by viewModel.carLocation.collectAsState()
+    val carPin by viewModel.carPin.collectAsState()
+    val carLocation = (carPin as? CarPinState.Ready)?.location
+    val carLocating by viewModel.carLocating.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val mapView = remember { MapView(context) }
     var photoSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var loadedStyle by remember { mutableStateOf<Style?>(null) }
+    var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var carSheet by remember { mutableStateOf<CarSheet?>(null) }
     var showCarInfo by remember { mutableStateOf(false) }
-    var carError by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(carError) {
-        val msg = carError ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        carError = null
+    // Single long-lived collector: keying a LaunchedEffect on the message would cancel the
+    // snackbar the moment consumeCarMessage() resets it to null.
+    LaunchedEffect(viewModel) {
+        viewModel.carMessage.filterNotNull().collect { message ->
+            viewModel.consumeCarMessage()
+            snackbarHostState.showSnackbar(
+                when (message) {
+                    CarMessage.NO_PERMISSION ->
+                        "Brak dostępu do lokalizacji — przytrzymaj palec na mapie, aby zaznaczyć auto ręcznie"
+                    CarMessage.NO_FIX -> "Brak sygnału GPS — nie można zapisać auta"
+                },
+            )
+        }
+    }
+
+    // FAB shortcut. Waits for DataStore (never treats "not loaded yet" as "no pin", which
+    // would overwrite a saved car without confirmation) and for location permission.
+    fun onCarFab() {
+        val pin = carPin as? CarPinState.Ready ?: return
+        when {
+            carLocating -> Unit
+            pin.location != null -> carSheet = CarSheet(target = null, useGps = true)
+            else -> viewModel.saveCarAtCurrentLocation()
+        }
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        if (grants.values.any { it }) {
+            val map = mapRef
+            val style = loadedStyle
+            if (map != null && style != null) enableLocationIfGranted(map, context, style)
+            onCarFab()
+        } else {
+            viewModel.reportLocationPermissionDenied()
+        }
     }
 
     LaunchedEffect(carLocation, loadedStyle) {
@@ -149,6 +190,7 @@ fun MapScreen(
             factory = { _ ->
                 mapView.apply {
                     getMapAsync { map ->
+                        mapRef = map
                         setupMap(map, context, viewModel,
                             onSourceReady = { source -> photoSource = source },
                             onStyleReady = { style -> loadedStyle = style },
@@ -179,17 +221,21 @@ fun MapScreen(
         ) {
             FloatingActionButton(
                 onClick = {
-                    if (carLocation == null) {
-                        viewModel.saveCarAtCurrentLocation { carError = "Brak sygnału GPS — nie można zapisać auta" }
+                    if (viewModel.hasLocationPermission()) {
+                        onCarFab()
                     } else {
-                        carSheet = CarSheet(target = null, useGps = true)
+                        locationPermissionLauncher.launch(CurrentLocationProvider.LOCATION_PERMISSIONS)
                     }
                 },
             ) {
-                Icon(
-                    painterResource(com.github.ljarka.toad.R.drawable.ic_car_marker),
-                    contentDescription = "Zaznacz samochód tutaj",
-                )
+                if (carLocating) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        painterResource(com.github.ljarka.toad.R.drawable.ic_car_marker),
+                        contentDescription = "Zaznacz samochód tutaj",
+                    )
+                }
             }
             ExtendedFloatingActionButton(
                 onClick = onStartTrip,
@@ -222,7 +268,7 @@ fun MapScreen(
                     Button(
                         onClick = {
                             if (sheet.useGps) {
-                                viewModel.saveCarAtCurrentLocation { carError = "Brak sygnału GPS — nie można zapisać auta" }
+                                viewModel.saveCarAtCurrentLocation()
                             } else {
                                 sheet.target?.let { viewModel.saveCar(it.latitude, it.longitude) }
                             }
