@@ -1,6 +1,6 @@
 # T-014 — Car location marker
 
-**Status:** ready  
+**Status:** in-progress (implemented; E2E pending)  
 **Phase:** Etap 7  
 **Depends on:** T-002
 

@@ -168,6 +168,8 @@ private fun ActiveTripContent(
     val context = LocalContext.current
     val isPaused = session.status == TripStatus.PAUSED
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var tripMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var cameraInitialized by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
 
     // Recompute elapsed time every second while recording.
@@ -183,12 +185,27 @@ private fun ActiveTripContent(
         updateTripRoute(source, waypoints)
     }
 
+    // Deterministic street-level centering on the first fix; TRACKING alone kept the
+    // default world center after a programmatic zoom change.
+    LaunchedEffect(waypoints, tripMap) {
+        val map = tripMap ?: return@LaunchedEffect
+        if (!cameraInitialized && waypoints.isNotEmpty()) {
+            val last = waypoints.last()
+            map.moveCamera(
+                org.maplibre.android.camera.CameraUpdateFactory.newLatLngZoom(
+                    org.maplibre.android.geometry.LatLng(last.lat, last.lon), 15.0,
+                ),
+            )
+            cameraInitialized = true
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
             routeSource = addTripRouteLayer(style)
+            tripMap = map
             enableTripLocationComponent(context, map, style)
-            // TRACKING follows fixes but keeps the current zoom; start at street level.
-            map.moveCamera(org.maplibre.android.camera.CameraUpdateFactory.zoomTo(15.0))
+            runCatching { map.locationComponent.zoomWhileTracking(15.0) }
         }
 
         Card(

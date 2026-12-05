@@ -11,6 +11,17 @@ Probability heat layer (T-012): toggle chip adds a heatmap of mushroom probabili
 - `MapViewModel.kt` — `MapUiState` (photos, selectedPin, isLoading, showHeatmap, heatmapPoints); `onViewportChanged` debounced 500 ms; `toggleHeatmap` triggers 3×3 grid probability fetch via `ProbabilityRepository`; `selectPin` / `clearSelection` for bottom sheet.
 - `ProbabilityHeatLayer.kt` — `updateHeatmapLayer` / `removeHeatmapLayer` helpers; GeoJSON source `probability-heatmap` + `HeatmapLayer` with interpolated color ramp (blue→orange→green).
 - `PhotoPinBottomSheet.kt` — `ModalBottomSheet` with photo thumbnail placeholder (🍄), species name, username avatar initial, relative timestamp, caption, and "Pokaż szczegóły" button.
+- `CarMarkerOverlay.kt` — car pin (T-014): GeoJSON source `car-source` + `SymbolLayer` `car-pin`
+  (icon `ic_car_marker`, 1.5×, allowOverlap); `addCarLayer` / `updateCarSource`.
+- `MapStyles.kt` — shared `OSM_MAP_STYLE_JSON` (raster OSM tiles + glyphs), used by all map screens.
+- `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens).
+
+## Car marker (T-014)
+
+- Long-press map → confirmation sheet ("Zaznacz lokalizację samochodu tutaj?" / "Zastąpić poprzednią
+  lokalizację?") → `MapViewModel.saveCar`. Tap car pin → info sheet ("Samochód · Zapisany o HH:mm")
+  with "Usuń marker". Car FAB (above trip FAB) saves current GPS (`saveCarAtCurrentLocation`,
+  snackbar when no fix). State in `MapViewModel.carLocation` (DataStore, see `data/car/`).
 
 ## Architecture
 

@@ -3,15 +3,29 @@ package com.github.ljarka.toad.ui.map
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -31,6 +46,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
@@ -61,18 +79,41 @@ private const val LAYER_CLUSTERS = "cluster-circles"
 private const val LAYER_CLUSTER_COUNT = "cluster-count"
 private const val LAYER_PINS = "photo-pins"
 
+/** Car save confirmation: [target] = long-pressed point, or null when [useGps] (FAB shortcut). */
+private data class CarSheet(val target: org.maplibre.android.geometry.LatLng?, val useGps: Boolean)
+
+private fun formatSavedAt(epochMs: Long): String =
+    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(epochMs))
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     viewModel: MapViewModel = hiltViewModel(),
     onStartTrip: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val carLocation by viewModel.carLocation.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val mapView = remember { MapView(context) }
     var photoSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var loadedStyle by remember { mutableStateOf<Style?>(null) }
+    var carSheet by remember { mutableStateOf<CarSheet?>(null) }
+    var showCarInfo by remember { mutableStateOf(false) }
+    var carError by remember { mutableStateOf<String?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(carError) {
+        val msg = carError ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        carError = null
+    }
+
+    LaunchedEffect(carLocation, loadedStyle) {
+        val style = loadedStyle ?: return@LaunchedEffect
+        style.getSourceAs<GeoJsonSource>(CAR_SOURCE_ID)?.let { updateCarSource(it, carLocation) }
+    }
 
     LaunchedEffect(uiState.photos, photoSource) {
         val source = photoSource ?: return@LaunchedEffect
@@ -111,6 +152,8 @@ fun MapScreen(
                         setupMap(map, context, viewModel,
                             onSourceReady = { source -> photoSource = source },
                             onStyleReady = { style -> loadedStyle = style },
+                            onCarTap = { showCarInfo = true },
+                            onLongPress = { latLng -> carSheet = CarSheet(target = latLng, useGps = false) },
                         )
                     }
                 }
@@ -127,14 +170,98 @@ fun MapScreen(
                 .padding(start = 16.dp, bottom = 88.dp),
         )
 
-        ExtendedFloatingActionButton(
-            onClick = onStartTrip,
-            icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-            text = { Text("Rozpocznij wycieczkę") },
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FloatingActionButton(
+                onClick = {
+                    if (carLocation == null) {
+                        viewModel.saveCarAtCurrentLocation { carError = "Brak sygnału GPS — nie można zapisać auta" }
+                    } else {
+                        carSheet = CarSheet(target = null, useGps = true)
+                    }
+                },
+            ) {
+                Icon(
+                    painterResource(com.github.ljarka.toad.R.drawable.ic_car_marker),
+                    contentDescription = "Zaznacz samochód tutaj",
+                )
+            }
+            ExtendedFloatingActionButton(
+                onClick = onStartTrip,
+                icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
+                text = { Text("Rozpocznij wycieczkę") },
+            )
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(16.dp),
         )
+    }
+
+    carSheet?.let { sheet ->
+        ModalBottomSheet(
+            onDismissRequest = { carSheet = null },
+            sheetState = rememberModalBottomSheetState(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    if (carLocation != null) "Zastąpić poprzednią lokalizację?"
+                    else "Zaznacz lokalizację samochodu tutaj?",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = {
+                            if (sheet.useGps) {
+                                viewModel.saveCarAtCurrentLocation { carError = "Brak sygnału GPS — nie można zapisać auta" }
+                            } else {
+                                sheet.target?.let { viewModel.saveCar(it.latitude, it.longitude) }
+                            }
+                            carSheet = null
+                        },
+                    ) {
+                        Text("Tak")
+                    }
+                    TextButton(onClick = { carSheet = null }) {
+                        Text("Anuluj")
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (showCarInfo) {
+        ModalBottomSheet(
+            onDismissRequest = { showCarInfo = false },
+            sheetState = rememberModalBottomSheetState(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    "Samochód · Zapisany o ${formatSavedAt(carLocation?.savedAt ?: 0L)}",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(
+                    onClick = {
+                        viewModel.deleteCar()
+                        showCarInfo = false
+                    },
+                ) {
+                    Text("Usuń marker", color = MaterialTheme.colorScheme.error)
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
     }
 
     uiState.selectedPin?.let { pin ->
@@ -161,6 +288,8 @@ private fun setupMap(
     viewModel: MapViewModel,
     onSourceReady: (GeoJsonSource) -> Unit,
     onStyleReady: (Style) -> Unit,
+    onCarTap: () -> Unit,
+    onLongPress: (org.maplibre.android.geometry.LatLng) -> Unit,
 ) {
     map.setStyle(Style.Builder().fromJson(OSM_MAP_STYLE_JSON)) { style ->
         enableLocationIfGranted(map, context, style)
@@ -177,7 +306,13 @@ private fun setupMap(
         onSourceReady(source)
 
         addLayers(style)
+        addCarLayer(style, context)
         onStyleReady(style)
+
+        map.addOnMapLongClickListener { latLng ->
+            onLongPress(latLng)
+            true
+        }
 
         map.addOnCameraIdleListener {
             val bounds = map.projection.visibleRegion.latLngBounds
@@ -189,6 +324,11 @@ private fun setupMap(
 
         map.addOnMapClickListener { latLng ->
             val screenPoint = map.projection.toScreenLocation(latLng)
+            val carFeatures = map.queryRenderedFeatures(screenPoint, CAR_LAYER_ID)
+            if (carFeatures.isNotEmpty()) {
+                onCarTap()
+                return@addOnMapClickListener true
+            }
             val features = map.queryRenderedFeatures(screenPoint, LAYER_CLUSTERS, LAYER_PINS)
             if (features.isNotEmpty()) {
                 val feature = features[0]
