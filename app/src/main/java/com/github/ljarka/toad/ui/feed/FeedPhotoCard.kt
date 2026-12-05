@@ -10,14 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
+import com.github.ljarka.toad.BuildConfig
 import com.github.ljarka.toad.data.supabase.FeedPhotoDto
 import com.github.ljarka.toad.ui.species.EdibilityBadge
 import java.time.Instant
@@ -63,7 +69,16 @@ fun FeedPhotoCard(photo: FeedPhotoDto, modifier: Modifier = Modifier) {
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Text("🍄", style = MaterialTheme.typography.displayLarge)
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(photoPublicUrl(photo.storagePath))
+                    .build(),
+                contentDescription = photo.caption ?: "Zdjęcie grzyba",
+                modifier = Modifier.fillMaxWidth(),
+                contentScale = ContentScale.Crop,
+                loading = { CircularProgressIndicator() },
+                error = { Text("🍄", style = MaterialTheme.typography.displayLarge) },
+            )
         }
 
         Column(
@@ -104,6 +119,10 @@ fun FeedPhotoCard(photo: FeedPhotoDto, modifier: Modifier = Modifier) {
         HorizontalDivider()
     }
 }
+
+private fun photoPublicUrl(storagePath: String): String =
+    "${BuildConfig.SUPABASE_URL.trimEnd('/')}/storage/v1/object/public/mushroom-photos/" +
+        storagePath.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8") }
 
 private fun relativeTime(createdAt: String?): String {
     if (createdAt.isNullOrBlank()) return ""
