@@ -33,7 +33,7 @@ case "$cmd" in
     else
       echo "== 0001 skipped (tables exist); ensuring policies below"
     fi
-    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication; do
+    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication 0008_photos_for_trip_rpc; do
       echo "== $m"
       run -f "supabase/migrations/$m.sql"
     done
