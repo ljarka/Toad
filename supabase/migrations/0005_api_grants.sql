@@ -10,7 +10,19 @@ grant usage on schema public to anon, authenticated, service_role;
 grant select on all tables in schema public to anon, authenticated, service_role;
 grant insert, update, delete on all tables in schema public to authenticated, service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
-grant execute on all functions in schema public to anon, authenticated, service_role;
+-- Only functions we own (PostGIS functions belong to other roles; blanket GRANT warns).
+do $$
+declare r record;
+begin
+  for r in
+    select p.oid::regprocedure as fn
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proowner = (select oid from pg_roles where rolname = current_user)
+  loop
+    execute format('grant execute on function %s to anon, authenticated, service_role', r.fn);
+  end loop;
+end $$;
 
 -- 2. Same for future objects created by the current role.
 alter default privileges in schema public grant select on tables to anon, authenticated, service_role;

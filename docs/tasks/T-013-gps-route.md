@@ -88,12 +88,24 @@ Request at runtime with Accompanist permissions before starting the service.
 
 ## Acceptance criteria
 
-- [ ] Location updates start when user taps "Rozpocznij wycieczkę"
-- [ ] Polyline updates in real-time as user moves
-- [ ] Persistent notification shows distance and elapsed time
-- [ ] Foreground service survives screen off for at least 30 minutes
-- [ ] Route saves to Supabase when user ends the trip
-- [x] Distance and duration correctly calculated (`TripRouteUtilsTest`, `TripSessionTest`)
+- [x] Location updates start when user taps "Rozpocznij wycieczkę" (E2E emulator 2026-12-05)
+- [ ] Polyline updates in real-time as user moves (waypoints→overlay flow exercised; visual check of the
+      live line at street zoom pending — zoom fix shipped in v0.3.1, emulator was busy with another project)
+- [x] Persistent notification shows distance and elapsed time (dumpsys: "Nagrywanie trasy", 351 m · 00:00:32)
+- [ ] Foreground service survives screen off for at least 30 minutes (not tested yet)
+- [x] Route saves to Supabase when user ends the trip (`trips` row `ce376811…`, 5 route points, 351.69 m)
+- [x] Distance and duration correctly calculated (`TripRouteUtilsTest`, `TripSessionTest` + E2E)
+
+## E2E log (2026-12-05, emulator + direct DB access via scripts/db.sh)
+
+- DB repaired directly: pooler connection (eu-central-1), `0005` grants, `0006` profiles backfill +
+  trigger, `0007` realtime publication. Test account seeded confirmed (`toad.e2e@example.com`).
+- Login → Mapa → FAB → permissions → recording with `adb emu geo fix` ×5 → stats 351 m / 00:00:32 →
+  notification verified → Zakończ → detail (polyline + stats) → "Zapisz wycieczkę" → row in `trips`.
+- Photo upload path verified at API level with the test user's JWT: storage upload 200 +
+  `mushroom_photos` insert 200 (the reported "permission denied" / FK errors are gone); test artifacts deleted.
+- Found & fixed a real T-009 bug: `tempCameraUri` was cleared right after launching the camera, so the
+  TakePicture result never reached the state (camera photos silently dropped). Fixed in v0.3.1.
 
 ## Implementation notes (`da9924f`)
 

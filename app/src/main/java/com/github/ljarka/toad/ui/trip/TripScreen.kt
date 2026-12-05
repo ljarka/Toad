@@ -187,6 +187,8 @@ private fun ActiveTripContent(
         ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
             routeSource = addTripRouteLayer(style)
             enableTripLocationComponent(context, map, style)
+            // TRACKING follows fixes but keeps the current zoom; start at street level.
+            map.moveCamera(org.maplibre.android.camera.CameraUpdateFactory.zoomTo(15.0))
         }
 
         Card(

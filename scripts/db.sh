@@ -33,7 +33,7 @@ case "$cmd" in
     else
       echo "== 0001 skipped (tables exist); ensuring policies below"
     fi
-    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles; do
+    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication; do
       echo "== $m"
       run -f "supabase/migrations/$m.sql"
     done
@@ -84,8 +84,32 @@ SQL
             where email = :'email' and email_confirmed_at is null" -v email="$email"
     echo "confirm-user: OK ($email)"
     ;;
+  create-test-user)
+    # Dev-only: seed a confirmed account directly (bypasses e-mail rate limits).
+    # The on_auth_user_created trigger creates the profiles row.
+    email="${2:?usage: scripts/db.sh create-test-user EMAIL USERNAME PASSWORD}"
+    username="${3:?username}"
+    password="${4:?password}"
+    run -v email="$email" -v username="$username" -v password="$password" <<'SQL'
+      insert into auth.users (
+        id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+        raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+        confirmation_token, recovery_token, email_change_token_new, email_change,
+        email_change_token_current, reauthentication_token, phone, phone_change,
+        phone_change_token, email_change_confirm_status, is_sso_user
+      )
+      select
+        gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+        :'email', extensions.crypt(:'password', extensions.gen_salt('bf')), now(),
+        '{"provider":"email","providers":["email"]}'::jsonb,
+        jsonb_build_object('username', :'username'), now(), now(),
+        '', '', '', '', '', '', '', '', '', 0, false
+      where not exists (select 1 from auth.users where email = :'email');
+SQL
+    echo "create-test-user: OK ($email)"
+    ;;
   *)
-    echo "usage: scripts/db.sh apply | query \"SQL\" | confirm-user EMAIL" >&2
+    echo "usage: scripts/db.sh apply | query \"SQL\" | confirm-user EMAIL | create-test-user EMAIL USERNAME PASSWORD" >&2
     exit 1
     ;;
 esac

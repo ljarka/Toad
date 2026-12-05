@@ -8,6 +8,7 @@ Active trip recording and finished-trip detail (T-013). Login required — entry
 - `TripScreen.kt` — IDLE: intro + "Rozpocznij wycieczkę" (runtime location + notification permissions
   via `RequestMultiplePermissions`). RECORDING/PAUSED: `ForestMapView` with live polyline,
   distance/elapsed card (1 s ticker), Pauza/Wznów + Zakończ. ENDED: hands tripId to detail, resets session.
+  Live map starts at zoom 15 (`CameraMode.TRACKING` follows fixes but keeps the current zoom).
 - `TripViewModel.kt` — session from `TripRecordingManager`; waypoints via
   `flatMapLatest(tripId) → TripWaypointDao.observeWaypoints`.
 - `TripDetailScreen.kt` — static route map (camera fit to bounds), stats (dystans / czas / przewyższenie),

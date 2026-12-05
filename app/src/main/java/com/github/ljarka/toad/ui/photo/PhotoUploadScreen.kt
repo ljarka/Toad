@@ -90,6 +90,7 @@ fun PhotoUploadScreen(
     var showSourceSheet by remember { mutableStateOf(false) }
     var showSpeciesSheet by remember { mutableStateOf(false) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var cameraLaunchRequested by remember { mutableStateOf(false) }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -97,6 +98,7 @@ fun PhotoUploadScreen(
         if (granted) {
             val uri = createTempPhotoUri(context)
             tempCameraUri = uri
+            cameraLaunchRequested = true
         }
     }
 
@@ -158,10 +160,12 @@ fun PhotoUploadScreen(
         )
     }
 
-    LaunchedEffect(tempCameraUri) {
-        tempCameraUri?.let { uri ->
-            takePictureLauncher.launch(uri)
-            tempCameraUri = null
+    // Launch the camera once per request; keep tempCameraUri until the result arrives
+    // (clearing it here would race the TakePicture callback and drop the photo).
+    LaunchedEffect(cameraLaunchRequested) {
+        if (cameraLaunchRequested) {
+            tempCameraUri?.let { uri -> takePictureLauncher.launch(uri) }
+            cameraLaunchRequested = false
         }
     }
 
