@@ -2,6 +2,8 @@
 
 | Date | Task | Description |
 |---|---|---|
+| 2026-12-05 | T-013 | Full E2E closed: live polyline at street zoom, pause/resume, 30 min screen-off endurance (service alive, "2.3 km · 00:31:25"); task done |
+| 2026-12-05 | T-014 | Car location marker: DataStore pin, long-press + FAB save, replace confirmation, info/delete sheets, restart persistence — all E2E verified (`6211d4c`) |
 | 2026-12-05 | — | Direct DB repair via `scripts/db.sh` (pooler eu-central-1): applied 0005 grants / 0006 profiles backfill + trigger / 0007 realtime publication; seeded confirmed test account; E2E trip recording → save to `trips` verified; photo upload verified at API level (storage 200 + insert 200) |
 | 2026-12-05 | T-009 | Fix camera photo race (`tempCameraUri` cleared before TakePicture result) + trip live-map street zoom; release `v0.3.1` (`toad-v0.3.1.apk`, versionCode 70) |
 | 2026-12-04 | T-018 | Release `v0.3.0` (`toad-v0.3.0.apk`): browse-first guest mode (T-005) + GPS trip recording (T-013); tag on merge commit `a6d5fdc`, Release workflow green |

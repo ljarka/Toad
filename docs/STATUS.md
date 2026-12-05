@@ -18,8 +18,8 @@ _Last updated: 2026-12-04_
 | T-010 | Community photo map | done (`3a6e81f`) | Etap 5 |
 | T-011 | Mushroom probability engine | done (`8daa784`) | Etap 6 |
 | T-012 | Probability display (UI) | done (`8a74702`) | Etap 6 |
-| T-013 | GPS route recording | in-progress (`da9924f`; manual E2E pending) | Etap 7 |
-| T-014 | Car location marker | ready | Etap 7 |
+| T-013 | GPS route recording | done (`da9924f`, `92d76c6`) | Etap 7 |
+| T-014 | Car location marker | done (`6211d4c`) | Etap 7 |
 | T-015 | Trip photos attached to route | ready | Etap 7 |
 | T-016 | Trip history list + detail | ready | Etap 7 |
 | T-017 | Trip planning (pre-trip sketch) | draft | Etap 7 |

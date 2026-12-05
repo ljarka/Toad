@@ -1,6 +1,6 @@
 # T-013 — GPS route recording
 
-**Status:** in-progress (`da9924f` implemented; manual E2E verification pending — see below)  
+**Status:** done (`da9924f`, `92d76c6`; full E2E 2026-12-05)  
 **Phase:** Etap 7  
 **Depends on:** T-002, T-005
 
@@ -89,10 +89,10 @@ Request at runtime with Accompanist permissions before starting the service.
 ## Acceptance criteria
 
 - [x] Location updates start when user taps "Rozpocznij wycieczkę" (E2E emulator 2026-12-05)
-- [ ] Polyline updates in real-time as user moves (waypoints→overlay flow exercised; visual check of the
-      live line at street zoom pending — zoom fix shipped in v0.3.1, emulator was busy with another project)
+- [x] Polyline updates in real-time as user moves (street-zoom live polyline verified, e2e-24)
 - [x] Persistent notification shows distance and elapsed time (dumpsys: "Nagrywanie trasy", 351 m · 00:00:32)
-- [ ] Foreground service survives screen off for at least 30 minutes (not tested yet)
+- [x] Foreground service survives screen off for at least 30 minutes (30 min screen-off + geo fix/min:
+      service alive, notification "2.3 km · 00:31:25")
 - [x] Route saves to Supabase when user ends the trip (`trips` row `ce376811…`, 5 route points, 351.69 m)
 - [x] Distance and duration correctly calculated (`TripRouteUtilsTest`, `TripSessionTest` + E2E)
 

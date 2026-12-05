@@ -1,6 +1,6 @@
 # T-014 — Car location marker
 
-**Status:** in-progress (implemented; E2E pending)  
+**Status:** done (`6211d4c`; E2E 2026-12-05)  
 **Phase:** Etap 7  
 **Depends on:** T-002
 
@@ -61,9 +61,9 @@ Symbol layer with car icon, size 1.5×.
 
 ## Acceptance criteria
 
-- [ ] Long-press on map shows "Zaznacz samochód" sheet
-- [ ] Car pin appears on map after saving
-- [ ] Pin persists after app restart
-- [ ] Tapping pin shows saved time and delete option
-- [ ] Replacing pin requires confirmation
-- [ ] FAB correctly saves current GPS position as car location
+- [x] Long-press on map shows "Zaznacz samochód" sheet
+- [x] Car pin appears on map after saving
+- [x] Pin persists after app restart (force-stop + relaunch)
+- [x] Tapping pin shows saved time and delete option ("Samochód · Zapisany o 10:54" + "Usuń marker")
+- [x] Replacing pin requires confirmation ("Zastąpić poprzednią lokalizację?")
+- [x] FAB correctly saves current GPS position as car location
