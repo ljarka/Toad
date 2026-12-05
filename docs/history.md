@@ -3,7 +3,7 @@
 | Date | Task | Description |
 |---|---|---|
 | 2026-12-05 | — | Direct DB repair via `scripts/db.sh` (pooler eu-central-1): applied 0005 grants / 0006 profiles backfill + trigger / 0007 realtime publication; seeded confirmed test account; E2E trip recording → save to `trips` verified; photo upload verified at API level (storage 200 + insert 200) |
-| 2026-12-05 | T-009 | Fix camera photo race (`tempCameraUri` cleared before TakePicture result) + trip live-map street zoom; release v0.3.1 |
+| 2026-12-05 | T-009 | Fix camera photo race (`tempCameraUri` cleared before TakePicture result) + trip live-map street zoom; release `v0.3.1` (`toad-v0.3.1.apk`, versionCode 70) |
 | 2026-12-04 | T-018 | Release `v0.3.0` (`toad-v0.3.0.apk`): browse-first guest mode (T-005) + GPS trip recording (T-013); tag on merge commit `a6d5fdc`, Release workflow green |
 | 2026-12-04 | — | Merged parallel T-013 implementation from another session (`bc95b3c`/`358fdf2`): kept the tested local implementation (detail screen, tests, migration 0004, browse-first integration), removed duplicate `TripSessionManager`, kept `ToadApp` notification-channel creation (`a6d5fdc`) |
 | 2026-12-04 | T-013 | GPS trip recording: `TripRecordingService` (foreground, LocationManager 5 s/5 m, 30 s notification), Room v4 `trip_waypoints`, `TripRecordingManager` session, live polyline + trip detail with stats and Supabase save, map FAB entry gated by `requireLogin`, migration `0004_trip_distance.sql`, unit tests (`da9924f`) |
