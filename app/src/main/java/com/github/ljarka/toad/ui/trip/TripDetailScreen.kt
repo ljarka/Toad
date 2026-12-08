@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,9 +46,46 @@ fun TripDetailScreen(
     viewModel: TripDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val selectedPhoto by viewModel.selectedPhoto.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var photosSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var detailMap by remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
     var cameraFitDone by remember { mutableStateOf(false) }
+    val currentPhotos by rememberUpdatedState(state.photos)
+
+    LaunchedEffect(state.photos, photosSource) {
+        val source = photosSource ?: return@LaunchedEffect
+        updateTripPhotos(source, state.photos)
+    }
+
+    // Waypoints load async; fit the camera once both map and route are available.
+    LaunchedEffect(state.waypoints, detailMap) {
+        val map = detailMap ?: return@LaunchedEffect
+        if (!cameraFitDone && state.waypoints.size >= 2) {
+            val builder = LatLngBounds.Builder()
+            state.waypoints.forEach { builder.include(LatLng(it.lat, it.lon)) }
+            map.moveCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 64))
+            cameraFitDone = true
+        }
+    }
+
+    LaunchedEffect(detailMap) {
+        val map = detailMap ?: return@LaunchedEffect
+        map.addOnMapClickListener { latLng ->
+            val features = map.queryRenderedFeatures(
+                map.projection.toScreenLocation(latLng), TRIP_PHOTOS_LAYER_ID,
+            )
+            val id = features.firstOrNull()?.getStringProperty("id")
+            val hit = currentPhotos.firstOrNull { it.id == id }
+            if (hit != null) {
+                viewModel.selectPhoto(hit)
+                true
+            } else {
+                false
+            }
+        }
+    }
 
     LaunchedEffect(state.errorMessage) {
         val msg = state.errorMessage ?: return@LaunchedEffect
@@ -76,13 +114,11 @@ fun TripDetailScreen(
                 ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
                     val source = addTripRouteLayer(style)
                     routeSource = source
+                    val photoSource = addTripPhotosLayer(style)
+                    photosSource = photoSource
+                    detailMap = map
                     updateTripRoute(source, state.waypoints)
-                    if (!cameraFitDone && state.waypoints.size >= 2) {
-                        val builder = LatLngBounds.Builder()
-                        state.waypoints.forEach { builder.include(LatLng(it.lat, it.lon)) }
-                        map.moveCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 64))
-                        cameraFitDone = true
-                    }
+                    updateTripPhotos(photoSource, state.photos)
                 }
             }
 
@@ -101,6 +137,16 @@ fun TripDetailScreen(
                     StatColumn("Czas", TripRouteUtils.formatDuration(state.durationMillis))
                     StatColumn("Przewyższenie", "${state.elevationGainM.toInt()} m")
                 }
+            }
+
+            if (state.photos.isNotEmpty()) {
+                TripPhotoStrip(
+                    photos = state.photos,
+                    onPhotoClick = viewModel::selectPhoto,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                )
             }
 
             if (state.waypoints.size < 2) {
@@ -141,6 +187,10 @@ fun TripDetailScreen(
                 }
             }
         }
+    }
+
+    selectedPhoto?.let { photo ->
+        TripPhotoSheet(photo = photo, onDismiss = viewModel::clearPhoto)
     }
 }
 

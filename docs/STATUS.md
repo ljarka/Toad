@@ -20,7 +20,7 @@ _Last updated: 2026-12-05_
 | T-012 | Probability display (UI) | done (`8a74702`) | Etap 6 |
 | T-013 | GPS route recording | done (`da9924f`, `92d76c6`) | Etap 7 |
 | T-014 | Car location marker | done (`6211d4c`) | Etap 7 |
-| T-015 | Trip photos attached to route | ready | Etap 7 |
+| T-015 | Trip photos attached to route | done | Etap 7 |
 | T-016 | Trip history list + detail | ready | Etap 7 |
 | T-017 | Trip planning (pre-trip sketch) | draft | Etap 7 |
 | T-018 | Release setup | done (`00baedd`, `v0.1.0`) | Etap 8 |

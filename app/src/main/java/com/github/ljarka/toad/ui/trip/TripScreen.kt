@@ -15,15 +15,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +38,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.github.ljarka.toad.data.supabase.MapPhotoDto
 import com.github.ljarka.toad.data.trip.TripRouteUtils
 import com.github.ljarka.toad.data.trip.TripSession
 import com.github.ljarka.toad.data.trip.TripStatus
@@ -53,11 +63,13 @@ import org.maplibre.android.style.sources.GeoJsonSource
 fun TripScreen(
     onTripEnded: (String) -> Unit,
     onBack: () -> Unit,
+    onAddPhoto: (String) -> Unit = {},
     viewModel: TripViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val session by viewModel.session.collectAsState()
     val waypoints by viewModel.waypoints.collectAsState()
+    val photos by viewModel.photos.collectAsState()
     var permissionDenied by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -145,9 +157,12 @@ fun TripScreen(
             ActiveTripContent(
                 session = session,
                 waypoints = waypoints,
+                photos = photos,
                 onPause = { viewModel.pause(context) },
                 onResume = { viewModel.resume(context) },
                 onStop = { viewModel.stop(context) },
+                onAddPhoto = { session.tripId?.let(onAddPhoto) },
+                onRefreshPhotos = viewModel::refreshPhotos,
             )
         }
         TripStatus.ENDED -> {
@@ -161,16 +176,54 @@ fun TripScreen(
 private fun ActiveTripContent(
     session: TripSession,
     waypoints: List<TripWaypointEntity>,
+    photos: List<MapPhotoDto>,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onStop: () -> Unit,
+    onAddPhoto: () -> Unit,
+    onRefreshPhotos: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val isPaused = session.status == TripStatus.PAUSED
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var photosSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var tripMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var cameraInitialized by remember { mutableStateOf(false) }
+    var selectedPhoto by remember { mutableStateOf<MapPhotoDto?>(null) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    val currentPhotos by rememberUpdatedState(photos)
+
+    // Pick up photos uploaded while the upload screen was on top.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) onRefreshPhotos()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(photos, photosSource) {
+        val source = photosSource ?: return@LaunchedEffect
+        updateTripPhotos(source, photos)
+    }
+
+    LaunchedEffect(tripMap) {
+        val map = tripMap ?: return@LaunchedEffect
+        map.addOnMapClickListener { latLng ->
+            val features = map.queryRenderedFeatures(
+                map.projection.toScreenLocation(latLng), TRIP_PHOTOS_LAYER_ID,
+            )
+            val id = features.firstOrNull()?.getStringProperty("id")
+            val hit = currentPhotos.firstOrNull { it.id == id }
+            if (hit != null) {
+                selectedPhoto = hit
+                true
+            } else {
+                false
+            }
+        }
+    }
 
     // Recompute elapsed time every second while recording.
     LaunchedEffect(isPaused) {
@@ -203,9 +256,19 @@ private fun ActiveTripContent(
     Box(modifier = Modifier.fillMaxSize()) {
         ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
             routeSource = addTripRouteLayer(style)
+            photosSource = addTripPhotosLayer(style)
             tripMap = map
             enableTripLocationComponent(context, map, style)
             runCatching { map.locationComponent.zoomWhileTracking(15.0) }
+        }
+
+        FloatingActionButton(
+            onClick = onAddPhoto,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 88.dp),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Dodaj zdjęcie do trasy")
         }
 
         Card(
@@ -255,6 +318,10 @@ private fun ActiveTripContent(
                 Text("Zakończ")
             }
         }
+    }
+
+    selectedPhoto?.let { photo ->
+        TripPhotoSheet(photo = photo, onDismiss = { selectedPhoto = null })
     }
 }
 

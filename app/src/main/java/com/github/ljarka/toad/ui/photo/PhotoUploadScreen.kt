@@ -288,16 +288,24 @@ fun PhotoUploadScreen(
                 supportingText = { Text("${state.caption.length}/280") },
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Publiczne zdjęcie", style = MaterialTheme.typography.bodyMedium)
-                Switch(
-                    checked = state.isPublic,
-                    onCheckedChange = viewModel::onIsPublicChange,
+            if (viewModel.tripId != null) {
+                Text(
+                    "Zdjęcie prywatne — widoczne tylko dla Ciebie, jak cała wycieczka.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Publiczne zdjęcie", style = MaterialTheme.typography.bodyMedium)
+                    Switch(
+                        checked = state.isPublic,
+                        onCheckedChange = viewModel::onIsPublicChange,
+                    )
+                }
             }
 
             Button(

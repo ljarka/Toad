@@ -27,7 +27,7 @@ Tasks in priority order. Take the first `ready` task without an owner request.
 | [T-012](T-012-probability-ui.md) | Probability display on home + map | `done` (`8a74702`) | Etap 6 |
 | [T-013](T-013-gps-route.md) | Trip: GPS route recording | `done` (`da9924f`, `92d76c6`) | Etap 7 |
 | [T-014](T-014-car-marker.md) | Trip: car location marker | `done` (`6211d4c`) | Etap 7 |
-| [T-015](T-015-trip-photos.md) | Trip: attach photos to route | `ready` | Etap 7 |
+| [T-015](T-015-trip-photos.md) | Trip: attach photos to route | `done` | Etap 7 |
 | [T-016](T-016-trip-history.md) | Trip history list + detail | `ready` | Etap 7 |
 | [T-017](T-017-trip-planning.md) | Trip planning UX (pre-trip route sketch) | `draft` | Etap 7 |
 | [T-018](T-018-release.md) | Release: signing + Obtainium | `done` (`00baedd`, `v0.1.0`) | Etap 8 |
@@ -43,5 +43,5 @@ Tasks in priority order. Take the first `ready` task without an owner request.
 | Etap 4 — Home feed | Season info, community photos | 1/1 |
 | Etap 5 — Photo sharing | Upload + GPS, community map | 2/2 |
 | Etap 6 — Probability | Algorithm + display | 2/2 |
-| Etap 7 — Trip | Route, car, photos, history | 2/5 |
+| Etap 7 — Trip | Route, car, photos, history | 3/5 |
 | Etap 8 — Release | Signing, distribution | 1/1 |

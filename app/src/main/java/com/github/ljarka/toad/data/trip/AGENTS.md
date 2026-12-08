@@ -13,8 +13,11 @@ Architecture rule 6: location only while a trip is active.
 - `TripRecordingManager.kt` — `@Singleton` session StateFlow (`TripSession`: IDLE→RECORDING→PAUSED→ENDED,
   tripId, startedAt, pausedMillis, distanceM). UI sends commands; `TripRecordingService` performs transitions.
   `TripSession.elapsedMillis` excludes pauses (unit-tested in `TripSessionTest`).
-- `TripRepository.kt` — `saveTrip(tripId)` inserts `TripDto` into Supabase `trips`
-  (route EWKT + distance_m; requires migration `0004_trip_distance.sql`). Waypoints stay local.
+- `TripRepository.kt` — `ensureTrip(tripId)` creates the `trips` row early so mid-trip photos satisfy
+  the `mushroom_photos.trip_id` FK (T-015); `saveTrip(tripId)` inserts or updates (route EWKT +
+  distance_m + ended_at; requires `0004_trip_distance.sql`); `getPhotosForTrip(tripId)` →
+  `photos_for_trip` RPC (`0008`, security invoker, RLS applies) → `List<MapPhotoDto>`.
+  Waypoints stay local.
 - `TripModule.kt` — Hilt provider for `TripWaypointDao` (database lives in `data/species/SpeciesModule`).
 
 ## Notes

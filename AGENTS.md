@@ -32,7 +32,7 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 | `app/ui/auth/` | Login, register, profile screens | done |
 | `app/ui/feed/` | Home feed: season mushrooms + community photos | done |
 | `app/ui/map/` | Community photo map, heatmap overlay, car marker (T-014) | done |
-| `app/ui/trip/` | Trip planning, route recording, photo placement | in-progress (T-013 done; T-015–T-017 todo) |
+| `app/ui/trip/` | Trip planning, route recording, photo placement | in-progress (T-013–T-015 done; T-016–T-017 todo) |
 | `app/ui/history/` | Past trips list + detail | todo |
 | `app/ui/species/` | Species guide + detail | done |
 | `app/data/species/` | Room DB v4 + FTS4 species catalog (`species.json`) | done |

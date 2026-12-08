@@ -231,6 +231,11 @@ private fun AppNavGraph(
                         }
                     },
                     onBack = { navController.popBackStack() },
+                    onAddPhoto = { tripId ->
+                        navController.navigate("photoUpload?tripId=$tripId") {
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable("tripDetail/{tripId}") {
@@ -238,7 +243,12 @@ private fun AppNavGraph(
                     onBack = { navController.popBackStack("home", inclusive = false) },
                 )
             }
-            composable("photoUpload") {
+            composable(
+                route = "photoUpload?tripId={tripId}",
+                arguments = listOf(
+                    navArgument("tripId") { defaultValue = "" },
+                ),
+            ) {
                 LaunchedEffect(sessionState) {
                     if (sessionState !is AuthSessionState.Authenticated) {
                         navController.popBackStack("home", inclusive = false)

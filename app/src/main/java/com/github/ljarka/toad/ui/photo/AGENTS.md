@@ -10,7 +10,10 @@ Photo upload with GPS + species tag (T-009). Login-gated via `requireLogin("phot
   `cameraLaunchRequested` flag triggers the launch; clearing the URI at launch time drops the photo
   (bug fixed 2026-12-05, v0.3.1).
 - `PhotoUploadViewModel.kt` — form state, last-known location via `LocationManager`, species FTS search,
-  upload via `PhotoRepository` (resize 1920/400, strip EXIF per ADR-0005).
+  upload via `PhotoRepository` (resize 1920/400, strip EXIF per ADR-0005). With `tripId` (SavedStateHandle,
+  T-015): `TripRepository.ensureTrip` before insert (FK), `is_public = false` (inherits trip privacy).
+- `PhotoUrls.kt` — shared `photoPublicUrl(storagePath)` (public Storage URL, URL-encoded segments);
+  used by feed cards and trip photo strip/sheet.
 
 ## Notes
 

@@ -1,9 +1,10 @@
 # Toad — Status
 
-**Next task:** T-015 (Trip: attach photos to route)
+**Next task:** T-016 (Trip history list + detail)
 
 ## Last completed
 
+- **T-015** — Trip: attach photos to route — E2E verified — 2026-12-08
 - **T-014** — Trip: car location marker — `6211d4c` — 2026-12-05
 - **T-013** — Trip: GPS route recording — `da9924f` + `92d76c6`, full E2E incl. 30 min screen-off — 2026-12-05
 - **T-012** — Probability display on home + map — `8a74702` — 2026-11-27

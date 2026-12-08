@@ -40,8 +40,13 @@ class PhotoUploadViewModel @Inject constructor(
     private val photoRepository: PhotoRepository,
     private val photoProcessor: PhotoProcessor,
     private val speciesDao: SpeciesDao,
+    private val tripRepository: com.github.ljarka.toad.data.trip.TripRepository,
+    savedStateHandle: androidx.lifecycle.SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
+
+    /** Set when opened from an active trip (T-015): photo attaches to the trip and stays private. */
+    val tripId: String? = savedStateHandle.get<String>("tripId")?.takeIf { it.isNotBlank() }
 
     private val _state = MutableStateFlow(PhotoUploadState())
     val state: StateFlow<PhotoUploadState> = _state.asStateFlow()
@@ -121,6 +126,19 @@ class PhotoUploadViewModel @Inject constructor(
             }
             processResult.fold(
                 onSuccess = { (mainBytes, thumbBytes) ->
+                    if (tripId != null) {
+                        // The trips row must exist before the photo insert (trip_id FK).
+                        val ensured = tripRepository.ensureTrip(tripId)
+                        if (ensured.isFailure) {
+                            _state.update {
+                                it.copy(
+                                    isUploading = false,
+                                    errorMessage = ensured.exceptionOrNull()?.message ?: "Błąd zapisu wycieczki",
+                                )
+                            }
+                            return@fold
+                        }
+                    }
                     photoRepository.uploadPhoto(
                         mainImageBytes = mainBytes,
                         thumbBytes = thumbBytes,
@@ -128,7 +146,9 @@ class PhotoUploadViewModel @Inject constructor(
                         lon = current.lon ?: 0.0,
                         speciesId = current.selectedSpecies?.id,
                         caption = current.caption,
-                        isPublic = current.isPublic,
+                        // Trip photos inherit the trip's privacy (private trips, T-015).
+                        isPublic = if (tripId != null) false else current.isPublic,
+                        tripId = tripId,
                     ).fold(
                         onSuccess = {
                             _state.update { it.copy(isUploading = false, uploadSuccess = true) }

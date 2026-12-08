@@ -3,6 +3,7 @@ package com.github.ljarka.toad.ui.trip
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.ljarka.toad.data.supabase.MapPhotoDto
 import com.github.ljarka.toad.data.trip.TripRepository
 import com.github.ljarka.toad.data.trip.TripRouteUtils
 import com.github.ljarka.toad.data.trip.TripWaypointDao
@@ -20,6 +21,7 @@ data class TripDetailState(
     val distanceM: Double = 0.0,
     val durationMillis: Long = 0L,
     val elevationGainM: Double = 0.0,
+    val photos: List<MapPhotoDto> = emptyList(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
     val errorMessage: String? = null,
@@ -41,9 +43,11 @@ class TripDetailViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val waypoints = tripWaypointDao.getWaypoints(tripId)
+            val photos = runCatching { tripRepository.getPhotosForTrip(tripId) }.getOrDefault(emptyList())
             _state.update {
                 it.copy(
                     waypoints = waypoints,
+                    photos = photos,
                     distanceM = TripRouteUtils.totalDistanceM(waypoints),
                     durationMillis = if (waypoints.size >= 2) {
                         waypoints.last().ts - waypoints.first().ts
@@ -54,6 +58,17 @@ class TripDetailViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private val _selectedPhoto = MutableStateFlow<MapPhotoDto?>(null)
+    val selectedPhoto: StateFlow<MapPhotoDto?> = _selectedPhoto.asStateFlow()
+
+    fun selectPhoto(photo: MapPhotoDto) {
+        _selectedPhoto.value = photo
+    }
+
+    fun clearPhoto() {
+        _selectedPhoto.value = null
     }
 
     fun save() {

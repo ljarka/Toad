@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
-import com.github.ljarka.toad.BuildConfig
 import com.github.ljarka.toad.data.supabase.FeedPhotoDto
+import com.github.ljarka.toad.ui.photo.photoPublicUrl
 import com.github.ljarka.toad.ui.species.EdibilityBadge
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -133,10 +133,6 @@ fun FeedPhotoCard(
         HorizontalDivider()
     }
 }
-
-private fun photoPublicUrl(storagePath: String): String =
-    "${BuildConfig.SUPABASE_URL.trimEnd('/')}/storage/v1/object/public/mushroom-photos/" +
-        storagePath.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8") }
 
 private fun relativeTime(createdAt: String?): String {
     if (createdAt.isNullOrBlank()) return ""
