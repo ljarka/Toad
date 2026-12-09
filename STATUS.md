@@ -1,9 +1,10 @@
 # Toad — Status
 
-**Next task:** T-016 (Trip history list + detail)
+**Next task:** T-017 (Trip planning UX) — status: draft (needs design before implementation)
 
 ## Last completed
 
+- **T-016** — Trip history list + detail — `1033494` — 2026-12-09
 - **T-015** — Trip: attach photos to route — E2E verified — 2026-12-08
 - **T-014** — Trip: car location marker — `6211d4c` — 2026-12-05
 - **T-013** — Trip: GPS route recording — `da9924f` + `92d76c6`, full E2E incl. 30 min screen-off — 2026-12-05

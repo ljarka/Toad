@@ -1,6 +1,6 @@
 # T-016 — Trip history list and detail
 
-**Status:** ready  
+**Status:** done (`1033494`)  
 **Phase:** Etap 7  
 **Depends on:** T-013, T-015
 
