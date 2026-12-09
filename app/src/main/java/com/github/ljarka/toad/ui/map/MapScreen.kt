@@ -5,28 +5,32 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -40,6 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -51,6 +57,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.github.ljarka.toad.data.location.CurrentLocationProvider
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import com.github.ljarka.toad.ui.theme.ForestIconCircle
+import com.github.ljarka.toad.ui.theme.ForestPillButton
+import com.github.ljarka.toad.ui.theme.ToadColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -185,13 +194,16 @@ fun MapScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(ToadColors.ForestCanvas)) {
         AndroidView(
             factory = { _ ->
                 mapView.apply {
                     getMapAsync { map ->
                         mapRef = map
-                        setupMap(map, context, viewModel,
+                        setupMap(
+                            map,
+                            context,
+                            viewModel,
                             onSourceReady = { source -> photoSource = source },
                             onStyleReady = { style -> loadedStyle = style },
                             onCarTap = { showCarInfo = true },
@@ -203,23 +215,47 @@ fun MapScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        FilterChip(
-            selected = uiState.showHeatmap,
-            onClick = { viewModel.toggleHeatmap() },
-            label = { Text("Pokaż prawdopodobieństwo") },
+        // Subtle top gradient scrim so status bar & floating heatmap pill stay readable
+        Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 16.dp, bottom = 88.dp),
+                .fillMaxWidth()
+                .height(100.dp)
+                .align(Alignment.TopCenter)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(ToadColors.ForestDeep.copy(alpha = 0.72f), Color.Transparent),
+                    ),
+                ),
         )
 
+        // Borderless calm glass pill at top-start for toggling mushroom probability heatmap
+        Surface(
+            onClick = { viewModel.toggleHeatmap() },
+            shape = RoundedCornerShape(24.dp),
+            color = if (uiState.showHeatmap) ToadColors.SoftWhite else ToadColors.ForestGlassStrong,
+            contentColor = if (uiState.showHeatmap) ToadColors.ForestDeep else ToadColors.SoftWhite,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(start = 20.dp, top = 12.dp),
+        ) {
+            Text(
+                text = if (uiState.showHeatmap) "Warunki grzybowe • Wł." else "Warunki grzybowe",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
+
+        // Bottom controls raised cleanly above the floating glass bottom bar
         Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp),
+                .navigationBarsPadding()
+                .padding(end = 20.dp, bottom = 96.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FloatingActionButton(
+            ForestIconCircle(
                 onClick = {
                     if (viewModel.hasLocationPermission()) {
                         onCarFab()
@@ -227,28 +263,48 @@ fun MapScreen(
                         locationPermissionLauncher.launch(CurrentLocationProvider.LOCATION_PERMISSIONS)
                     }
                 },
+                size = 50.dp,
+                containerColor = ToadColors.ForestGlassStrong,
             ) {
                 if (carLocating) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = ToadColors.MossGlow,
+                    )
                 } else {
                     Icon(
                         painterResource(com.github.ljarka.toad.R.drawable.ic_car_marker),
                         contentDescription = "Zaznacz samochód tutaj",
+                        tint = ToadColors.SoftWhite,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
-            ExtendedFloatingActionButton(
+            ForestPillButton(
                 onClick = onStartTrip,
-                icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-                text = { Text("Rozpocznij wycieczkę") },
-            )
+                primary = true,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 13.dp),
+            ) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "Rozpocznij spacer",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
 
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(16.dp),
+                .statusBarsPadding()
+                .padding(top = 60.dp, start = 16.dp, end = 16.dp),
         )
     }
 
@@ -256,16 +312,19 @@ fun MapScreen(
         ModalBottomSheet(
             onDismissRequest = { carSheet = null },
             sheetState = rememberModalBottomSheetState(),
+            containerColor = ToadColors.ForestDeep,
+            contentColor = ToadColors.SoftWhite,
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
                 Text(
                     if (carLocation != null) "Zastąpić poprzednią lokalizację?"
                     else "Zaznacz lokalizację samochodu tutaj?",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = ToadColors.SoftWhite,
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(
+                    ForestPillButton(
                         onClick = {
                             if (sheet.useGps) {
                                 viewModel.saveCarAtCurrentLocation()
@@ -274,14 +333,15 @@ fun MapScreen(
                             }
                             carSheet = null
                         },
+                        primary = true,
                     ) {
-                        Text("Tak")
+                        Text("Zapisz", style = MaterialTheme.typography.labelLarge)
                     }
                     TextButton(onClick = { carSheet = null }) {
-                        Text("Anuluj")
+                        Text("Anuluj", color = ToadColors.SageMuted)
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -290,22 +350,25 @@ fun MapScreen(
         ModalBottomSheet(
             onDismissRequest = { showCarInfo = false },
             sheetState = rememberModalBottomSheetState(),
+            containerColor = ToadColors.ForestDeep,
+            contentColor = ToadColors.SoftWhite,
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
                 Text(
                     "Samochód · Zapisany o ${formatSavedAt(carLocation?.savedAt ?: 0L)}",
                     style = MaterialTheme.typography.titleMedium,
+                    color = ToadColors.SoftWhite,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 TextButton(
                     onClick = {
                         viewModel.deleteCar()
                         showCarInfo = false
                     },
                 ) {
-                    Text("Usuń marker", color = MaterialTheme.colorScheme.error)
+                    Text("Usuń marker", color = ToadColors.Terracotta)
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -363,8 +426,10 @@ private fun setupMap(
         map.addOnCameraIdleListener {
             val bounds = map.projection.visibleRegion.latLngBounds
             viewModel.onViewportChanged(
-                bounds.longitudeWest, bounds.latitudeSouth,
-                bounds.longitudeEast, bounds.latitudeNorth,
+                bounds.longitudeWest,
+                bounds.latitudeSouth,
+                bounds.longitudeEast,
+                bounds.latitudeNorth,
             )
         }
 
@@ -430,10 +495,10 @@ private fun addLayers(style: Style) {
         CircleLayer(LAYER_CLUSTERS, SOURCE_ID).apply {
             setFilter(Expression.has("point_count"))
             setProperties(
-                circleColor("#43A047"),
-                circleRadius(28f),
-                circleOpacity(0.85f),
-                circleStrokeColor("#ffffff"),
+                circleColor("#1F4A32"),
+                circleRadius(24f),
+                circleOpacity(0.92f),
+                circleStrokeColor("#74C69D"),
                 circleStrokeWidth(2f),
             )
         },
@@ -444,8 +509,8 @@ private fun addLayers(style: Style) {
             setFilter(Expression.has("point_count"))
             setProperties(
                 textField("{point_count}"),
-                textSize(14f),
-                textColor("#ffffff"),
+                textSize(13f),
+                textColor("#F2F7F3"),
                 textIgnorePlacement(true),
                 textAllowOverlap(true),
             )
@@ -456,10 +521,10 @@ private fun addLayers(style: Style) {
         CircleLayer(LAYER_PINS, SOURCE_ID).apply {
             setFilter(Expression.not(Expression.has("point_count")))
             setProperties(
-                circleColor("#2E7D32"),
-                circleRadius(10f),
-                circleStrokeColor("#ffffff"),
-                circleStrokeWidth(2f),
+                circleColor("#D4A373"),
+                circleRadius(9f),
+                circleStrokeColor("#F2F7F3"),
+                circleStrokeWidth(1.5f),
             )
         },
     )

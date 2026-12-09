@@ -79,7 +79,7 @@ class FeedViewModel @Inject constructor(
                     loadedOffset = photos.size
                     _state.update {
                         it.copy(
-                            photos = photos,
+                            photos = photos.distinctBy { photo -> photo.id },
                             isRefreshing = false,
                             hasMore = photos.size >= FeedRepository.PAGE_SIZE,
                         )
@@ -92,7 +92,7 @@ class FeedViewModel @Inject constructor(
     }
 
     fun loadMore() {
-        if (isLoadingMore || !_state.value.hasMore) return
+        if (isLoadingMore || _state.value.isRefreshing || !_state.value.hasMore) return
         isLoadingMore = true
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
@@ -101,7 +101,7 @@ class FeedViewModel @Inject constructor(
                     loadedOffset += newPhotos.size
                     _state.update { state ->
                         state.copy(
-                            photos = state.photos + newPhotos,
+                            photos = (state.photos + newPhotos).distinctBy { it.id },
                             isLoading = false,
                             hasMore = newPhotos.size >= FeedRepository.PAGE_SIZE,
                         )

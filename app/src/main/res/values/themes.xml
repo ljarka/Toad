@@ -1,3 +1,5 @@
 <resources>
-    <style name="Theme.Toad" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Toad" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#163020</item>
+    </style>
 </resources>

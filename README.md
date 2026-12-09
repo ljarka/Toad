@@ -1,23 +1,29 @@
-# Toad 🍄
+# Toad
 
-Aplikacja Android do zbierania grzybów. Twoja mapa, trasy i zdjęcia — z inteligentną podpowiedzią gdzie i kiedy szukać.
+Spokojna aplikacja Android dla grzybiarzy i miłośników lasu — w klimacie wyciszenia (*Shinrin-yoku*). Łączy codzienne sceny leśne, mapę lasów i znalezisk, nagrywanie tras GPS, offline'owy atlas grzybów oraz silnik prawdopodobieństwa wysypu oparty o dane pogodowe.
+
+## Screenshots
+
+| Las (Ekran główny) | Wyciszenie w lesie | Atlas Lasu | Mapa leśna |
+| :---: | :---: | :---: | :---: |
+| ![Las](docs/screenshots/home.png) | ![Wyciszenie w lesie](docs/screenshots/ambience.png) | ![Atlas Lasu](docs/screenshots/atlas.png) | ![Mapa leśna](docs/screenshots/map.png) |
 
 ## Vision
 
-Toad łączy społeczność grzybiarzy w jednym miejscu:
-- wiesz **co teraz rośnie** na podstawie sezonu i pogody
-- **planujesz trasę** i oznaczasz znaleziska na mapie
-- **dzielisz się zdjęciami** z lokalizacją — inni widzą je na mapie
-- **algorytm prawdopodobieństwa** oparty o historyczne dane pogodowe podpowiada najlepsze miejsca
+Toad łączy spokojny charakter aplikacji mindfulness z praktycznymi narzędziami terenowymi:
+- **codzienny las** — ekran główny otwiera się zdjęciem lasu zmieniającym się każdego dnia, z bezpośrednim wejściem w pełnoekranowe filmy z lasu i dźwięki natury,
+- **co teraz rośnie** — sezonowe gatunki i wskaźnik warunków grzybowych na podstawie historii opadów i temperatury,
+- **mapa i trasy GPS** — ciemnozielona mapa wektorowa (MapLibre + OpenStreetMap), nagrywanie spaceru, lokalizator auta i znaleziska społeczności,
+- **atlas grzybów offline** — 25 gatunków ze zdjęciami, kalendarzem sezonowości, ostrzeżeniami o toksyczności i listą podobnych gatunków.
 
 ## Features
 
-- 🏠 **Home** — grzyby w sezonie teraz + zdjęcia społeczności
-- 🗺️ **Mapa** — udostępnione zdjęcia grzybów na mapie (MapLibre + OSM)
-- 🧭 **Planowanie trasy** — rysuj trasę, dodawaj zdjęcia znalezisk, oznaczaj parking
-- 📸 **Zdjęcia z lokalizacją** — rób zdjęcie, automatycznie tagowane GPS
-- 🌧️ **Prawdopodobieństwo** — heatmapa na podstawie historycznej pogody (opad + temp)
-- 👤 **Konto** — historia tras i zdjęć, profil użytkownika
+- **Las (Home)** — codziennie zmieniające się zdjęcie lasu, półprzezroczysta karta warunków grzybowych, karuzela gatunków w sezonie oraz *Wieści ze ściółki* ze zdjęciami społeczności.
+- **Wyciszenie w lesie** — 10 pełnoekranowych, pionowych pętli wideo (mgła, deszcz, strumień, wodospad, buczyna, poranek, bór, las po deszczu, ścieżka, zmierzch) oraz 4 offline'owe dźwięki natury (*Las*, *Deszcz*, *Strumień*, *Wodospad*).
+- **Atlas Lasu** — katalog 25 gatunków z prawdziwymi zdjęciami offline, wyszukiwarką pełnotekstową (Room FTS4), szybkimi filtrami i sekcją podobnych gatunków.
+- **Mapa leśna** — wektorowy styl leśny na kafelkach OpenFreeMap (MapLibre + OSM), klastry znalezisk, heatmapa prawdopodobieństwa i marker zaparkowanego samochodu.
+- **Wyprawy GPS** — nagrywanie śladu trasy, dodawanie zdjęć z lokalizacją oraz zapis historii wyjść.
+- **Konto** — przeglądanie bez logowania (*browse-first*), logowanie na żądanie przy publikowaniu zdjęć i zapisie tras (Supabase Auth).
 
 ## Architecture
 
@@ -26,29 +32,28 @@ Single-module Android app (`app/`) backed by **Supabase** ([ADR 0001](docs/decis
 ```
 app/src/main/java/com/github/ljarka/toad/
   ToadApp.kt                  Hilt entry point (@HiltAndroidApp)
-  MainActivity.kt             Compose host (@AndroidEntryPoint)
+  MainActivity.kt             Compose host & navigation (@AndroidEntryPoint)
   ui/
+    theme/                    Paleta Calm Deep Forest, typografia i komponenty bazowe
+    feed/                     Ekran główny: codzienny las, warunki, sezon, feed społeczności
+    ambience/                 Pełnoekranowe filmy z lasu + dźwięki natury (Media3 ExoPlayer)
+    map/                      Mapa leśna + klastry + heatmapa + marker auta (MapLibre)
+    species/                  Atlas Lasu i szczegóły gatunków offline (Room + FTS4)
+    trip/                     Nagrywanie trasy GPS i zdjęcia z wyprawy
     auth/                     Logowanie, rejestracja, profil (Supabase Auth)
-    feed/                     Ekran główny: grzyby w sezonie + zdjęcia społeczności
-    map/                      Mapa społeczności + nakładka prawdopodobieństwa (MapLibre)
-    trip/                     Nagrywanie trasy GPS, marker auta, zdjęcia z trasy
-    history/                  Historia nagranych wypraw
-    species/                  Atlas gatunków grzybów offline (Room + FTS4)
   data/
+    forest/                   Katalog 10 scen leśnych (zdjęcia, filmy, dźwięki offline)
     supabase/                 Klient Supabase (Auth, Postgrest, Storage, Realtime)
     weather/                  Klient Open-Meteo (v1/archive + v1/forecast) i cache
     probability/              Silnik prawdopodobieństwa występowania grzybów (na urządzeniu)
 supabase/
-  migrations/
-    0001_initial_schema.sql   Schemat PostgreSQL/PostGIS, tabele, indeksy GiST i polityki RLS
+  migrations/                 Schemat PostgreSQL/PostGIS, tabele, indeksy GiST i polityki RLS
 ```
 
 ## Supabase setup
 
 1. Utwórz projekt na [supabase.com](https://supabase.com) (darmowy plan).
-2. Wgraj schemat bazy danych z [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql):
-   - przez **Supabase CLI**: `supabase db push`, albo
-   - wklejając zawartość pliku w **SQL Editor** w panelu Supabase.
+2. Wgraj schemat bazy danych z [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) (albo użyj `./scripts/db.sh apply`).
 3. Dodaj dane dostępowe projektu do `local.properties` (plik ignorowany przez Git):
    ```properties
    supabase.url=https://twoj-projekt.supabase.co
@@ -70,6 +75,7 @@ supabase/
 - [AGENTS.md](AGENTS.md) — zasady, mapa modułów, gdzie co jest
 - [docs/tasks/](docs/tasks/README.md) — kolejka zadań
 - [docs/decisions/](docs/decisions/README.md) — decyzje architektoniczne (ADR)
+- [docs/ASSETS-LICENSE.md](docs/ASSETS-LICENSE.md) — źródła i licencje filmów oraz zdjęć grzybów
 - [docs/history.md](docs/history.md) — co było robione
 
 ## Releasing (Obtainium)
@@ -90,4 +96,4 @@ gh secret set TOAD_KEY_ALIAS --body toad
 gh secret set TOAD_KEY_PASSWORD
 ```
 
-In Obtainium: Add app → `https://github.com/ljarka/Toad`.
+In Obtainium: Add app -> `https://github.com/ljarka/Toad`.

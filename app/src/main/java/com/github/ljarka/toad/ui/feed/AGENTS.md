@@ -1,16 +1,15 @@
 # app/ui/feed — AGENTS.md
 
-Home feed screen (T-008): mushrooms in season + community photo feed.
-Probability display on home screen (T-012): gauge card between season section and feed.
+Calm Forest Sanctuary home feed: daily forest hero image + frosted probability card + seasonal species + community photo feed.
 
 ## Files
 
-- `FeedScreen.kt` — main composable; uses `PullToRefreshBox`, infinite scroll, realtime prepend. Top bar shows "Zaloguj się" for guests (`isAuthenticated`/`onSignIn` params) or the profile icon for signed-in users (ADR-0008).
+- `FeedScreen.kt` — main composable on `ToadColors.ForestCanvas`; edge-to-edge `DailyForestHero` (rotates daily across 10 predefined scenes from `DailyForestCatalog`) with top-left profile circle, serif "Toad" wordmark, and top-right button opening `ForestAmbienceScreen`. Includes `PullToRefreshBox`, infinite scroll, realtime prepend, time-of-day greeting, and soft-white circular add-photo FAB.
 - `FeedViewModel.kt` — `FeedState` + pagination (`loadMore`) + pull-to-refresh + realtime via `SupabaseClient.channel`; loads probability via `ProbabilityRepository` for Warsaw (52.2, 21.0) on init.
-- `SeasonCard.kt` — `SeasonSection` header with current-month species in a `LazyRow`.
-- `FeedPhotoCard.kt` — community photo card: avatar initial, Supabase Storage photo, species tag, relative time, and delete action for its owner.
-- `ProbabilityCard.kt` — probability card with `ProbabilityGauge`, label, score, and expandable `FactorBreakdownTable`. Shows loading state when `ProbabilityResult` is null.
-- `ProbabilityGauge.kt` — animated arc gauge (Canvas, `animateFloatAsState`); score 0–100; color driven by caller.
+- `SeasonCard.kt` — borderless Calm-style `SeasonSection` `LazyRow` with forest-backed mushroom tiles and quiet edibility/habitat metadata.
+- `FeedPhotoCard.kt` — rounded `20.dp` community photo card without dividers: avatar initial, Supabase Storage photo, species dot + label, relative time, and delete action for its owner.
+- `ProbabilityCard.kt` — frosted `ForestGlassCard` nestled into the lower fade of the daily forest hero, with circular `ProbabilityGauge` and expandable `FactorBreakdownTable`.
+- `ProbabilityGauge.kt` — minimal 360° circular ring gauge (Canvas, `animateFloatAsState`).
 - `HomeScreen.kt` — legacy placeholder kept for `HomeScreenScreenshotTest`; not used in navigation.
 
 ## Notes

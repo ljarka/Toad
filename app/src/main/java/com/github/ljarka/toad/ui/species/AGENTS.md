@@ -1,11 +1,12 @@
 # app/ui/species — AGENTS.md
 
-Species guide screens: browsable, searchable mushroom catalog (T-007).
+Calm Forest "Atlas Lasu" species guide: browsable, searchable mushroom catalog.
 
 ## Files
 
-- `SpeciesListScreen.kt` — Bottom nav "Grzyby" tab. Search bar (FTS, debounce 300 ms), filter chips (season, edibility, habitat), `LazyVerticalGrid` (2 columns) of species cards with edibility badges.
-- `SpeciesDetailScreen.kt` — Full species detail: header image placeholder, name (Polish + Latin + common), edibility badge, season bar (months 1–12), habitat chips, description, lookalikes section. Red warning banner for deadly species, orange for toxic.
+- `SpeciesListScreen.kt` — Bottom nav "Atlas" tab on `ToadColors.ForestCanvas`. Large serif "Atlas Lasu" header, frosted search pill (FTS, debounce 300 ms), single Calm-style horizontal pill filter strip (`Wszystkie`, `Jadalne`, `W sezonie`, `Iglaste`, `Liściaste`, `Trujące`), and borderless 2-column `LazyVerticalGrid` with real Wikimedia Commons mushroom photos (`speciesImageRes`) and quiet dot+season metadata. Also provides shared `edibilityLabel`, `edibilityColor`, `EdibilityBadge`, `habitatLabel`, and `SeasonBar`.
+- `SpeciesImages.kt` — maps all 25 catalog species IDs to bundled offline `R.drawable.species_01..25` WebP photographs (credits in `docs/ASSETS-LICENSE.md`).
+- `SpeciesDetailScreen.kt` — Full species detail on `ToadColors.ForestCanvas`: edge-to-edge hero photograph fading into the canvas with floating back `ForestIconCircle`, warning banners for deadly/toxic species, season bar, habitat pills, description, and lookalikes `ForestGlassCard` list with thumbnails.
 - `SpeciesViewModel.kt` — Hilt ViewModel: combines FTS search results with season/edibility/habitat filters via `combine()`. Pre-selects current month as season filter. `loadSpeciesDetail(id)` loads entity + lookalike entities.
 
 ## Navigation

@@ -1,12 +1,11 @@
 # app/ui/map — AGENTS.md
 
-Community photo map screen (T-010): MapLibre + OSM raster tiles with clustered mushroom photo pins.
-Probability heat layer (T-012): toggle chip adds a heatmap of mushroom probability across the viewport.
+Calm Deep Forest community photo map (MapLibre + OpenFreeMap OSM vector tiles, ADR-0002) with clustered mushroom photo pins, probability heatmap, and car anchor.
 
 ## Files
 
-- `MapScreen.kt` — full-screen MapLibre `AndroidView`; OSM tiles via shared style JSON; GeoJSON source with clustering; `CircleLayer` for clusters and single pins; `SymbolLayer` for cluster counts. Lifecycle forwarded via `LifecycleEventObserver`. Location component enabled when permission granted. Tracks `loadedStyle` via `mutableStateOf<Style?>` for heatmap management. `FilterChip` toggle at bottom-left (raised above the FAB); "Rozpocznij wycieczkę" `ExtendedFloatingActionButton` at bottom-right → `onStartTrip` (T-013, login-gated).
-- `MapStyles.kt` — shared `OSM_MAP_STYLE_JSON` (raster OSM tiles + glyphs), used by all map screens.
+- `MapScreen.kt` — full-screen MapLibre `AndroidView` with top status-bar gradient, frosted "Warunki grzybowe" heatmap toggle pill at top-start, frosted car pin circle and soft-white "Rozpocznij spacer" pill at bottom-end (`onStartTrip`, login-gated), dark-forest `ModalBottomSheet`s, moss-ring clusters, and warm-bark photo pins.
+- `MapStyles.kt` — shared `OSM_MAP_STYLE_JSON` (Calm Deep Forest vector style on OpenFreeMap `https://tiles.openfreemap.org/planet` — highlights woods/forests, water, and dashed bark forest paths while muting urban roads).
 - `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens).
 - `MapViewModel.kt` — `MapUiState` (photos, selectedPin, isLoading, showHeatmap, heatmapPoints); `onViewportChanged` debounced 500 ms; `toggleHeatmap` triggers 3×3 grid probability fetch via `ProbabilityRepository`; `selectPin` / `clearSelection` for bottom sheet.
 - `ProbabilityHeatLayer.kt` — `updateHeatmapLayer` / `removeHeatmapLayer` helpers; GeoJSON source `probability-heatmap` + `HeatmapLayer` with interpolated color ramp (blue→orange→green).
