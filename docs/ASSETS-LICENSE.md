@@ -15,7 +15,8 @@ The 10 vertical looping forest clips in `app/src/main/res/raw/forest_video_*.mp4
 
 ## Ambient Nature Soundscapes
 
-The 4 offline looping `.ogg` (Opus) tracks in `app/src/main/res/raw/ambient_*.ogg` (`ambient_forest_wind`, `ambient_forest_rain`, `ambient_forest_stream`, `ambient_forest_waterfall`) were generated with ElevenLabs Sound Effects (`v1/sound-generation`).
+- `app/src/main/res/raw/ambient_forest_wind.ogg` — calm birdsong from `File:Birds_forest.ogg` (Forest of Fontainebleau, Public Domain, Wikimedia Commons) blended with a soft filtered breeze layer and seamlessly crossfade-looped into Opus (`48 kHz`, stereo).
+- `ambient_forest_rain.ogg`, `ambient_forest_stream.ogg`, `ambient_forest_waterfall.ogg` — generated with ElevenLabs Sound Effects (`v1/sound-generation`).
 
 ## Species Photographs (Wikimedia Commons / Wikipedia)
 
