@@ -37,6 +37,7 @@ fun ProfileScreen(
     profile: UserProfile,
     onSignOutClick: () -> Unit,
     onBackClick: (() -> Unit)? = null,
+    onViewTrips: (() -> Unit)? = null,
 ) {
     Scaffold(
         topBar = {
@@ -108,6 +109,18 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.weight(1f))
+
+            if (onViewTrips != null) {
+                OutlinedButton(
+                    onClick = onViewTrips,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                ) {
+                    Text("Moje wycieczki")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
             OutlinedButton(
                 onClick = onSignOutClick,

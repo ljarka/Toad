@@ -64,6 +64,24 @@ object TripRouteUtils {
         return (0 until maxPoints).map { waypoints[(it * step).toInt()] }
     }
 
+    /**
+     * Parses an EWKT LineString (`SRID=4326;LINESTRING(lon lat, ...)`) back to a list of
+     * (lat, lon) pairs for rendering a saved trip from Supabase (T-016).
+     */
+    fun parseLineStringEwkt(ewkt: String): List<Pair<Double, Double>> {
+        val start = ewkt.indexOf('(').takeIf { it >= 0 } ?: return emptyList()
+        val end = ewkt.lastIndexOf(')').takeIf { it > start } ?: return emptyList()
+        return ewkt.substring(start + 1, end)
+            .split(',')
+            .mapNotNull { pair ->
+                val parts = pair.trim().split(' ')
+                if (parts.size < 2) return@mapNotNull null
+                val lon = parts[0].toDoubleOrNull() ?: return@mapNotNull null
+                val lat = parts[1].toDoubleOrNull() ?: return@mapNotNull null
+                Pair(lat, lon)
+            }
+    }
+
     /** "850 m" / "1.2 km" for notification and stats. */
     fun formatDistance(meters: Double): String =
         if (meters < 1000) "${meters.toInt()} m" else String.format(Locale.US, "%.1f km", meters / 1000)

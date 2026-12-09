@@ -39,6 +39,8 @@ import com.github.ljarka.toad.ui.species.SpeciesDetailScreen
 import com.github.ljarka.toad.ui.species.SpeciesListScreen
 import com.github.ljarka.toad.ui.theme.ToadTheme
 import com.github.ljarka.toad.ui.trip.TripDetailScreen
+import com.github.ljarka.toad.ui.trip.TripHistoryDetailScreen
+import com.github.ljarka.toad.ui.trip.TripListScreen
 import com.github.ljarka.toad.ui.trip.TripScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -271,6 +273,27 @@ private fun AppNavGraph(
                     profile = profile,
                     onSignOutClick = profileViewModel::signOut,
                     onBackClick = { navController.popBackStack() },
+                    onViewTrips = { navController.navigate("tripList") { launchSingleTop = true } },
+                )
+            }
+            composable("tripList") {
+                LaunchedEffect(sessionState) {
+                    if (sessionState !is AuthSessionState.Authenticated) {
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                }
+                TripListScreen(
+                    onBack = { navController.popBackStack() },
+                    onTripClick = { tripId ->
+                        navController.navigate("historyTripDetail/$tripId") {
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+            composable("historyTripDetail/{tripId}") {
+                TripHistoryDetailScreen(
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("speciesList") {

@@ -44,3 +44,13 @@ internal fun updateTripRoute(source: GeoJsonSource, waypoints: List<TripWaypoint
     val coords = waypoints.map { Point.fromLngLat(it.lon, it.lat) }
     source.setGeoJson(LineString.fromLngLats(coords))
 }
+
+/** Renders a route from a list of (lat, lon) pairs (T-016 history detail). */
+internal fun updateTripRouteFromPoints(source: GeoJsonSource, points: List<Pair<Double, Double>>) {
+    if (points.size < 2) {
+        source.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+        return
+    }
+    val coords = points.map { (lat, lon) -> Point.fromLngLat(lon, lat) }
+    source.setGeoJson(LineString.fromLngLats(coords))
+}

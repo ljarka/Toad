@@ -3,10 +3,13 @@ package com.github.ljarka.toad.data.trip
 import com.github.ljarka.toad.data.supabase.AuthRepository
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
 import com.github.ljarka.toad.data.supabase.TripDto
+import com.github.ljarka.toad.data.supabase.TripSummaryDto
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Order
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -102,4 +105,50 @@ class TripRepository @Inject constructor(
             "photos_for_trip",
             buildJsonObject { put("trip", tripId) },
         ).decodeList()
+
+    /** All saved trips for the current user, newest first (T-016). */
+    suspend fun fetchMyTrips(): Result<List<TripSummaryDto>> = runCatching {
+        val userId = authRepository.currentUserOrNull()?.userId
+            ?: error("Not authenticated")
+        supabase.from("trips")
+            .select(Columns.raw("id,title,started_at,ended_at,distance_m,is_public,mushroom_photos(count)")) {
+                filter { eq("user_id", userId) }
+                order("started_at", Order.DESCENDING)
+                limit(50)
+            }
+            .decodeList()
+    }
+
+    /** Fetch a single saved trip by id (T-016). */
+    suspend fun fetchTrip(tripId: String): Result<TripSummaryDto> = runCatching {
+        supabase.from("trips")
+            .select(Columns.raw("id,title,started_at,ended_at,distance_m,route,is_public,mushroom_photos(count)")) {
+                filter { eq("id", tripId) }
+            }
+            .decodeList<TripSummaryDto>()
+            .firstOrNull() ?: error("Trip not found")
+    }
+
+    /** Set/unset the public flag on a saved trip (T-016). */
+    suspend fun setPublic(tripId: String, isPublic: Boolean): Result<Unit> = runCatching {
+        supabase.from("trips").update(
+            buildJsonObject { put("is_public", isPublic) },
+        ) {
+            filter { eq("id", tripId) }
+        }
+        Unit
+    }
+
+    /** Hard-delete a saved trip (T-016). Cascades to mushroom_photos via trip_id FK if set. */
+    suspend fun deleteTrip(tripId: String): Result<Unit> = runCatching {
+        val userId = authRepository.currentUserOrNull()?.userId
+            ?: error("Not authenticated")
+        supabase.from("trips").delete {
+            filter {
+                eq("id", tripId)
+                eq("user_id", userId)
+            }
+        }
+        Unit
+    }
 }

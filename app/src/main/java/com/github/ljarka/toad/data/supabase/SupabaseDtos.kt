@@ -112,3 +112,23 @@ data class MushroomPhotoDto(
     @SerialName("created_at")
     val createdAt: String? = null,
 )
+
+/**
+ * DTOs for the trip history list query (T-016).
+ */
+@Serializable
+data class TripPhotoCountDto(val count: Int = 0)
+
+@Serializable
+data class TripSummaryDto(
+    val id: String,
+    val title: String? = null,
+    @SerialName("started_at") val startedAt: String,
+    @SerialName("ended_at") val endedAt: String? = null,
+    @SerialName("distance_m") val distanceM: Double? = null,
+    val route: String? = null,
+    @SerialName("is_public") val isPublic: Boolean = false,
+    @SerialName("mushroom_photos") val mushroomPhotos: List<TripPhotoCountDto> = emptyList(),
+) {
+    val photoCount: Int get() = mushroomPhotos.firstOrNull()?.count ?: 0
+}
