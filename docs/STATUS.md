@@ -1,6 +1,6 @@
 # Toad — Project Status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-12_
 
 ## Task Queue
 
@@ -20,9 +20,9 @@ _Last updated: 2026-12-05_
 | T-012 | Probability display (UI) | done (`8a74702`) | Etap 6 |
 | T-013 | GPS route recording | done (`da9924f`, `92d76c6`) | Etap 7 |
 | T-014 | Car location marker | done (`6211d4c`) | Etap 7 |
-| T-015 | Trip photos attached to route | done | Etap 7 |
-| T-016 | Trip history list + detail | ready | Etap 7 |
-| T-017 | Trip planning (pre-trip sketch) | draft | Etap 7 |
+| T-015 | Trip photos attached to route | done (`3535f7b`) | Etap 7 |
+| T-016 | Trip history list + detail | done (`1033494`) | Etap 7 |
+| T-017 | Trip planning (pre-trip sketch) | done (`cf9e11f`) | Etap 7 |
 | T-018 | Release setup | done (`00baedd`, `v0.1.0`) | Etap 8 |
 
 ## Roadmap
@@ -35,7 +35,7 @@ Etap 3 (species)    T-006 T-007
 Etap 4 (home feed)  T-008
 Etap 5 (social map) T-009 T-010
 Etap 6 (AI score)   T-011 T-012
-Etap 7 (trips)      T-013 T-014 T-015 T-016 T-017 (draft)
+Etap 7 (trips)      T-013 T-014 T-015 T-016 T-017
 Etap 8 (release)    T-018
 ```
 

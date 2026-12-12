@@ -1,6 +1,6 @@
 # T-017 — Trip planning (pre-trip route sketch)
 
-**Status:** in-progress  
+**Status:** done (`cf9e11f`)  
 **Phase:** Etap 7  
 
 ## Goal
@@ -37,8 +37,8 @@ After the trip, the detail screens show how closely the walk followed the plan.
 
 ## Acceptance
 
-- [ ] Plan with ≥2 points can be drawn, edited by drag, saved, listed, deleted.
-- [ ] Selected plan visible as dashed line while recording.
-- [ ] Saved trip remembers its plan; detail + history show overlay and "Zgodność z planem X%".
-- [ ] History detail shows the saved route (EWKB fix).
-- [ ] Unit tests: EWKB decode, compliance; `./scripts/verify.sh` green.
+- [x] Plan with ≥2 points can be drawn, edited by drag, saved, listed, deleted.
+- [x] Selected plan visible as dashed line while recording.
+- [x] Saved trip remembers its plan; detail + history show overlay and "Zgodność z planem X%".
+- [x] History detail shows the saved route (EWKB fix).
+- [x] Unit tests: EWKB decode, compliance; `./scripts/verify.sh` green.
