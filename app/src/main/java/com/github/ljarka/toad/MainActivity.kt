@@ -55,6 +55,7 @@ import com.github.ljarka.toad.ui.theme.ToadTheme
 import com.github.ljarka.toad.ui.trip.TripDetailScreen
 import com.github.ljarka.toad.ui.trip.TripHistoryDetailScreen
 import com.github.ljarka.toad.ui.trip.TripListScreen
+import com.github.ljarka.toad.ui.trip.TripPlanScreen
 import com.github.ljarka.toad.ui.trip.TripScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -221,6 +222,7 @@ private fun AppNavGraph(
             composable("map") {
                 MapScreen(
                     onStartTrip = { requireLogin("trip") },
+                    onPlanTrip = { requireLogin("tripPlan") },
                 )
             }
             composable("trip") {
@@ -230,8 +232,8 @@ private fun AppNavGraph(
                     }
                 }
                 TripScreen(
-                    onTripEnded = { tripId ->
-                        navController.navigate("tripDetail/$tripId") {
+                    onTripEnded = { tripId, planId ->
+                        navController.navigate("tripDetail/$tripId?planId=${planId.orEmpty()}") {
                             popUpTo("home")
                             launchSingleTop = true
                         }
@@ -242,9 +244,21 @@ private fun AppNavGraph(
                             launchSingleTop = true
                         }
                     },
+                    onPlanRoute = { navController.navigate("tripPlan") { launchSingleTop = true } },
                 )
             }
-            composable("tripDetail/{tripId}") {
+            composable("tripPlan") {
+                LaunchedEffect(sessionState) {
+                    if (sessionState !is AuthSessionState.Authenticated) {
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                }
+                TripPlanScreen(onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "tripDetail/{tripId}?planId={planId}",
+                arguments = listOf(navArgument("planId") { defaultValue = "" }),
+            ) {
                 TripDetailScreen(
                     onBack = { navController.popBackStack("home", inclusive = false) },
                 )

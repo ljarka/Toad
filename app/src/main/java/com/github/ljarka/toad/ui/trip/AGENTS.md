@@ -27,6 +27,21 @@ Active trip recording and finished-trip detail (T-013). Login required — entry
 - `TripDetailViewModel.kt` — loads waypoints by `tripId` (SavedStateHandle), computes stats, save state,
   loads trip photos + `selectedPhoto` for the sheet.
 
+## Trip planning (T-017)
+
+- `TripPlanScreen.kt` / `TripPlanViewModel.kt` — route `tripPlan` (login-gated): tap map = append
+  waypoint, drag a waypoint to move it (`ForestMapView(onTouch=…)` consumes touches that start on a
+  `trip-plan-point` feature, so the map does not pan), Cofnij / Wyczyść, "Zapisz plan" with optional
+  title → `PlannedTripRepository.createPlan` → becomes `TripRecordingManager.selectedPlan`. Camera
+  starts on Poland and flies to a fresh `CurrentLocationProvider` fix.
+- `TripPlanPicker.kt` — IDLE trip screen card: "Bez planu" / saved plans (radio), delete with
+  confirmation, "Nowy plan". Plans reload on every ON_RESUME while IDLE.
+- `TripPlanOverlay.kt` — source `trip-plan` + `LineLayer` `trip-plan-line` (dashed, `#4A90D9`);
+  editor-only `trip-plan-points` circles + number labels; `PlanComplianceText`. Add the plan layer
+  **before** `addTripRouteLayer` so the track draws on top.
+- Plan overlay on: recording screen, post-trip detail (`tripDetail/{tripId}?planId=`), history detail
+  (via `trips.planned_trip_id`); both details show "Zgodność z planem X%".
+
 ## Navigation
 
 Routes `"trip"` and `"tripDetail/{tripId}"` in `MainActivity.AppNavGraph`; both guarded by session state.

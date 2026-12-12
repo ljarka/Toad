@@ -4,9 +4,9 @@ Calm Deep Forest community photo map (MapLibre + OpenFreeMap OSM vector tiles, A
 
 ## Files
 
-- `MapScreen.kt` — full-screen MapLibre `AndroidView` with top status-bar gradient, frosted "Warunki grzybowe" heatmap toggle pill at top-start, frosted car pin circle and soft-white "Rozpocznij spacer" pill at bottom-end (`onStartTrip`, login-gated), dark-forest `ModalBottomSheet`s, moss-ring clusters, and warm-bark photo pins.
+- `MapScreen.kt` — full-screen MapLibre `AndroidView` with top status-bar gradient, frosted "Warunki grzybowe" heatmap toggle pill at top-start, frosted car pin circle, frosted "Zaplanuj trasę" pill (`onPlanTrip` → `tripPlan`, login-gated, T-017) and soft-white "Rozpocznij spacer" pill at bottom-end (`onStartTrip`, login-gated), dark-forest `ModalBottomSheet`s, moss-ring clusters, and warm-bark photo pins.
 - `MapStyles.kt` — shared `OSM_MAP_STYLE_JSON` (Calm Deep Forest vector style on OpenFreeMap `https://tiles.openfreemap.org/planet` — highlights woods/forests, water, and dashed bark forest paths while muting urban roads).
-- `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens).
+- `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens); optional `onTouch(MotionEvent)` sees raw touches first (return true to consume; T-017 waypoint drag).
 - `MapViewModel.kt` — `MapUiState` (photos, selectedPin, isLoading, showHeatmap, heatmapPoints); `onViewportChanged` debounced 500 ms; `toggleHeatmap` triggers 3×3 grid probability fetch via `ProbabilityRepository`; `selectPin` / `clearSelection` for bottom sheet.
 - `ProbabilityHeatLayer.kt` — `updateHeatmapLayer` / `removeHeatmapLayer` helpers; GeoJSON source `probability-heatmap` + `HeatmapLayer` with interpolated color ramp (blue→orange→green).
 - `PhotoPinBottomSheet.kt` — `ModalBottomSheet` with photo thumbnail placeholder (🍄), species name, username avatar initial, relative timestamp, caption, and "Pokaż szczegóły" button.

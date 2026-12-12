@@ -20,7 +20,7 @@ import com.github.ljarka.toad.data.trip.TripRouteUtils
 /** 48 × 48 dp route thumbnail; renders a normalised polyline of the trip route (T-016). */
 @Composable
 internal fun TripRouteThumb(route: String?, modifier: Modifier = Modifier) {
-    val points = route?.let { TripRouteUtils.parseLineStringEwkt(it) } ?: emptyList()
+    val points = TripRouteUtils.parseRoute(route)
     val trackColor = Color(0xFF2E5E3A)
 
     Box(

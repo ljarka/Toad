@@ -29,7 +29,7 @@ Tasks in priority order. Take the first `ready` task without an owner request.
 | [T-014](T-014-car-marker.md) | Trip: car location marker | `done` (`6211d4c`) | Etap 7 |
 | [T-015](T-015-trip-photos.md) | Trip: attach photos to route | `done` (`3535f7b`) | Etap 7 |
 | [T-016](T-016-trip-history.md) | Trip history list + detail | `done` (`1033494`) | Etap 7 |
-| [T-017](T-017-trip-planning.md) | Trip planning UX (pre-trip route sketch) | `draft` | Etap 7 |
+| [T-017](T-017-trip-planning.md) | Trip planning UX (pre-trip route sketch) | `in-progress` | Etap 7 |
 | [T-018](T-018-release.md) | Release: signing + Obtainium | `done` (`00baedd`, `v0.1.0`) | Etap 8 |
 
 ## Roadmap

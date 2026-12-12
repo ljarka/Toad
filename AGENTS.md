@@ -32,12 +32,12 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 | `app/ui/auth/` | Login, register, profile screens | done |
 | `app/ui/feed/` | Home feed: season mushrooms + community photos | done |
 | `app/ui/map/` | Community photo map, heatmap overlay, car marker (T-014) | done |
-| `app/ui/trip/` | Trip planning, route recording, photo placement | in-progress (T-013–T-015 done; T-016–T-017 todo) |
-| `app/ui/history/` | Past trips list + detail | todo |
+| `app/ui/trip/` | Trip planning, route recording, photo placement, history | done (T-013–T-017) |
+| `app/ui/history/` | Placeholder — trip history lives in `app/ui/trip/` (T-016) | unused |
 | `app/ui/species/` | Species guide + detail | done |
 | `app/data/species/` | Room DB v4 + FTS4 species catalog (`species.json`) | done |
 | `app/data/supabase/` | Supabase client: auth, database, storage, realtime | in-progress (SDK + Auth + Profile done) |
-| `app/data/weather/` | Open-Meteo API client + local cache | in-progress (API client done) |
+| `app/data/weather/` | Open-Meteo API client + local cache | in-progress (client + Room cache entities) |
 | `app/data/probability/` | Mushroom occurrence probability engine | done |
 | `app/data/car/` | Car pin persistence (DataStore, local-only) | done |
 | `app/data/location/` | One-shot fresh current position (no stale fixes) | done |

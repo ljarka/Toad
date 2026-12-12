@@ -87,6 +87,22 @@ data class TripDto(
     val distanceM: Double? = null,
     @SerialName("is_public")
     val isPublic: Boolean = false,
+    /** T-017: plan this trip followed (`0009_planned_trips.sql`). */
+    @SerialName("planned_trip_id")
+    val plannedTripId: String? = null,
+)
+
+/**
+ * Postgrest DTO for `planned_trips` (T-017, `0009_planned_trips.sql`). `route` is EWKT on insert and
+ * hex EWKB on select (decode with `TripRouteUtils.parseRoute`). `user_id` defaults to `auth.uid()`.
+ */
+@Serializable
+data class PlannedTripDto(
+    val id: String? = null,
+    val title: String? = null,
+    val route: String? = null,
+    @SerialName("created_at")
+    val createdAt: String? = null,
 )
 
 /**
@@ -128,6 +144,7 @@ data class TripSummaryDto(
     @SerialName("distance_m") val distanceM: Double? = null,
     val route: String? = null,
     @SerialName("is_public") val isPublic: Boolean = false,
+    @SerialName("planned_trip_id") val plannedTripId: String? = null,
     @SerialName("mushroom_photos") val mushroomPhotos: List<TripPhotoCountDto> = emptyList(),
 ) {
     val photoCount: Int get() = mushroomPhotos.firstOrNull()?.count ?: 0

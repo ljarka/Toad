@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import com.github.ljarka.toad.data.trip.PlannedRoute
+import com.github.ljarka.toad.data.trip.PlannedTripRepository
 import com.github.ljarka.toad.data.trip.TripRecordingManager
 import com.github.ljarka.toad.data.trip.TripRepository
 import com.github.ljarka.toad.data.trip.TripSession
@@ -30,10 +32,46 @@ import kotlinx.coroutines.launch
 class TripViewModel @Inject constructor(
     private val tripRecordingManager: TripRecordingManager,
     private val tripRepository: TripRepository,
+    private val plannedTripRepository: PlannedTripRepository,
     tripWaypointDao: TripWaypointDao,
 ) : ViewModel() {
 
     val session: StateFlow<TripSession> = tripRecordingManager.session
+
+    /** Plan the trip follows (T-017), shown as a dashed line while recording. */
+    val selectedPlan: StateFlow<PlannedRoute?> = tripRecordingManager.selectedPlan
+
+    private val _plans = MutableStateFlow<List<PlannedRoute>>(emptyList())
+
+    /** The user's saved plans for the start-screen picker (T-017). */
+    val plans: StateFlow<List<PlannedRoute>> = _plans.asStateFlow()
+
+    private val _plansLoading = MutableStateFlow(false)
+    val plansLoading: StateFlow<Boolean> = _plansLoading.asStateFlow()
+
+    fun loadPlans() {
+        viewModelScope.launch {
+            _plansLoading.value = true
+            plannedTripRepository.fetchMyPlans().onSuccess { list ->
+                _plans.value = list
+                // Drop a selection whose plan was deleted elsewhere.
+                val selected = selectedPlan.value
+                if (selected != null && list.none { it.id == selected.id }) tripRecordingManager.selectPlan(null)
+            }
+            _plansLoading.value = false
+        }
+    }
+
+    fun selectPlan(plan: PlannedRoute?) = tripRecordingManager.selectPlan(plan)
+
+    fun deletePlan(plan: PlannedRoute) {
+        viewModelScope.launch {
+            plannedTripRepository.deletePlan(plan.id).onSuccess {
+                if (selectedPlan.value?.id == plan.id) tripRecordingManager.selectPlan(null)
+                _plans.value = _plans.value.filterNot { it.id == plan.id }
+            }
+        }
+    }
 
     private val _photos = MutableStateFlow<List<MapPhotoDto>>(emptyList())
 

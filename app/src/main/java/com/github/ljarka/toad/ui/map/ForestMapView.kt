@@ -1,5 +1,7 @@
 package com.github.ljarka.toad.ui.map
 
+import android.annotation.SuppressLint
+import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -18,16 +20,20 @@ import org.maplibre.android.maps.Style
 /**
  * MapLibre view with the shared OSM style and lifecycle forwarding (ADR-0002).
  * [onStyleReady] is invoked once the map and style are loaded.
+ * [onTouch] sees raw touches before the map's gestures; return true to consume (T-017 waypoint drag).
  */
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 internal fun ForestMapView(
     modifier: Modifier = Modifier,
+    onTouch: ((MotionEvent) -> Boolean)? = null,
     onStyleReady: (MapLibreMap, Style) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mapView = remember { MapView(context) }
     val currentOnStyleReady by rememberUpdatedState(onStyleReady)
+    val currentOnTouch by rememberUpdatedState(onTouch)
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -47,6 +53,9 @@ internal fun ForestMapView(
     AndroidView(
         factory = { _ ->
             mapView.apply {
+                if (onTouch != null) {
+                    setOnTouchListener { _, event -> currentOnTouch?.invoke(event) ?: false }
+                }
                 getMapAsync { map ->
                     map.setStyle(Style.Builder().fromJson(OSM_MAP_STYLE_JSON)) { style ->
                         currentOnStyleReady(map, style)

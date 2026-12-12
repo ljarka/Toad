@@ -51,9 +51,13 @@ class TripRepository @Inject constructor(
     /**
      * Saves the recorded route of [tripId] to the `trips` table (insert, or update when
      * [ensureTrip] already created the row for mid-trip photos).
-     * Requires `0004_trip_distance.sql` applied (adds `distance_m`).
+     * Requires `0004_trip_distance.sql` applied (adds `distance_m`); [plannedTripId] (T-017) needs `0009`.
      */
-    suspend fun saveTrip(tripId: String, title: String? = null): Result<Unit> = runCatching {
+    suspend fun saveTrip(
+        tripId: String,
+        title: String? = null,
+        plannedTripId: String? = null,
+    ): Result<Unit> = runCatching {
         val userId = authRepository.currentUserOrNull()?.userId
             ?: error("Not authenticated")
         val waypoints = tripWaypointDao.getWaypoints(tripId)
@@ -76,6 +80,7 @@ class TripRepository @Inject constructor(
                     route = route,
                     distanceM = distanceM,
                     isPublic = false,
+                    plannedTripId = plannedTripId,
                 ),
             )
         } else {
@@ -85,6 +90,7 @@ class TripRepository @Inject constructor(
                     put("distance_m", distanceM)
                     put("ended_at", endedAt)
                     title?.takeIf { it.isNotBlank() }?.let { put("title", it) }
+                    plannedTripId?.let { put("planned_trip_id", it) }
                 },
             ) {
                 filter { eq("id", tripId) }
@@ -122,7 +128,7 @@ class TripRepository @Inject constructor(
     /** Fetch a single saved trip by id (T-016). */
     suspend fun fetchTrip(tripId: String): Result<TripSummaryDto> = runCatching {
         supabase.from("trips")
-            .select(Columns.raw("id,title,started_at,ended_at,distance_m,route,is_public,mushroom_photos(count)")) {
+            .select(Columns.raw("id,title,started_at,ended_at,distance_m,route,is_public,planned_trip_id,mushroom_photos(count)")) {
                 filter { eq("id", tripId) }
             }
             .decodeList<TripSummaryDto>()

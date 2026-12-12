@@ -55,6 +55,7 @@ fun TripHistoryDetailScreen(
     val selectedPhoto by viewModel.selectedPhoto.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var planSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var photosSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var cameraFitDone by remember { mutableStateOf(false) }
 
@@ -71,6 +72,11 @@ fun TripHistoryDetailScreen(
     LaunchedEffect(state.routePoints, routeSource) {
         val source = routeSource ?: return@LaunchedEffect
         updateTripRouteFromPoints(source, state.routePoints)
+    }
+
+    LaunchedEffect(state.planPoints, planSource) {
+        val source = planSource ?: return@LaunchedEffect
+        updatePlannedRoute(source, state.planPoints)
     }
 
     LaunchedEffect(state.photos, photosSource) {
@@ -102,6 +108,7 @@ fun TripHistoryDetailScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
+                    planSource = addPlannedRouteLayer(style).also { updatePlannedRoute(it, state.planPoints) }
                     val rSource = addTripRouteLayer(style)
                     routeSource = rSource
                     updateTripRouteFromPoints(rSource, state.routePoints)
@@ -136,6 +143,9 @@ fun TripHistoryDetailScreen(
                     StatCol("Dystans", state.distanceM?.let { TripRouteUtils.formatDistance(it) } ?: "—")
                     StatCol("Czas", state.durationMillis?.let { TripRouteUtils.formatDuration(it) } ?: "—")
                     StatCol("Zdjęcia", "${state.photos.size}")
+                }
+                state.planCompliancePercent?.let { percent ->
+                    PlanComplianceText(percent, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                 }
             }
 

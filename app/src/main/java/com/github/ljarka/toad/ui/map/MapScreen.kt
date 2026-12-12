@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -105,6 +106,7 @@ private fun formatSavedAt(epochMs: Long): String =
 fun MapScreen(
     viewModel: MapViewModel = hiltViewModel(),
     onStartTrip: () -> Unit = {},
+    onPlanTrip: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val carPin by viewModel.carPin.collectAsState()
@@ -280,6 +282,22 @@ fun MapScreen(
                         modifier = Modifier.size(22.dp),
                     )
                 }
+            }
+            ForestPillButton(
+                onClick = onPlanTrip,
+                primary = false,
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
+            ) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "Zaplanuj trasę",
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
             ForestPillButton(
                 onClick = onStartTrip,

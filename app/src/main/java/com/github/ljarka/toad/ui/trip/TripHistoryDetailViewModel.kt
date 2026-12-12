@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import com.github.ljarka.toad.data.trip.PlannedTripRepository
 import com.github.ljarka.toad.data.trip.TripRepository
 import com.github.ljarka.toad.data.trip.TripRouteUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,6 +22,9 @@ data class TripHistoryDetailState(
     val durationMillis: Long? = null,
     val isPublic: Boolean = false,
     val photos: List<MapPhotoDto> = emptyList(),
+    /** Plan the trip followed (T-017); empty when none or deleted. */
+    val planPoints: List<Pair<Double, Double>> = emptyList(),
+    val planCompliancePercent: Int? = null,
     val isLoading: Boolean = false,
     val isUpdating: Boolean = false,
     val deleted: Boolean = false,
@@ -33,6 +37,7 @@ data class TripHistoryDetailState(
 class TripHistoryDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val tripRepository: TripRepository,
+    private val plannedTripRepository: PlannedTripRepository,
 ) : ViewModel() {
 
     val tripId: String = checkNotNull(savedStateHandle["tripId"])
@@ -50,10 +55,12 @@ class TripHistoryDetailViewModel @Inject constructor(
     private fun load() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
+            var planId: String? = null
             tripRepository.fetchTrip(tripId).fold(
                 onSuccess = { dto ->
-                    val points = dto.route?.let { TripRouteUtils.parseLineStringEwkt(it) }
-                        ?: emptyList()
+                    planId = dto.plannedTripId
+                    // PostgREST returns geography as hex EWKB; parseRoute handles both encodings.
+                    val points = TripRouteUtils.parseRoute(dto.route)
                     val durationMs = if (dto.startedAt.isNotBlank() && dto.endedAt != null) {
                         try {
                             java.time.Instant.parse(dto.endedAt).toEpochMilli() -
@@ -77,6 +84,13 @@ class TripHistoryDetailViewModel @Inject constructor(
             )
             runCatching { tripRepository.getPhotosForTrip(tripId) }.onSuccess { photos ->
                 _state.update { it.copy(photos = photos) }
+            }
+            val plan = planId?.let { plannedTripRepository.fetchPlan(it).getOrNull() } ?: return@launch
+            _state.update {
+                it.copy(
+                    planPoints = plan.points,
+                    planCompliancePercent = TripRouteUtils.planCompliancePercent(it.routePoints, plan.points),
+                )
             }
         }
     }

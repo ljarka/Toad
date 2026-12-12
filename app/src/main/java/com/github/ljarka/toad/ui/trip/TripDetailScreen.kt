@@ -49,6 +49,7 @@ fun TripDetailScreen(
     val selectedPhoto by viewModel.selectedPhoto.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var planSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var photosSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var detailMap by remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
     var cameraFitDone by remember { mutableStateOf(false) }
@@ -93,6 +94,11 @@ fun TripDetailScreen(
         viewModel.onErrorShown()
     }
 
+    LaunchedEffect(state.planPoints, planSource) {
+        val source = planSource ?: return@LaunchedEffect
+        updatePlannedRoute(source, state.planPoints)
+    }
+
     LaunchedEffect(state.waypoints, routeSource) {
         val source = routeSource ?: return@LaunchedEffect
         updateTripRoute(source, state.waypoints)
@@ -112,6 +118,7 @@ fun TripDetailScreen(
                     .weight(1f),
             ) {
                 ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
+                    planSource = addPlannedRouteLayer(style).also { updatePlannedRoute(it, state.planPoints) }
                     val source = addTripRouteLayer(style)
                     routeSource = source
                     val photoSource = addTripPhotosLayer(style)
@@ -136,6 +143,9 @@ fun TripDetailScreen(
                     StatColumn("Dystans", TripRouteUtils.formatDistance(state.distanceM))
                     StatColumn("Czas", TripRouteUtils.formatDuration(state.durationMillis))
                     StatColumn("Przewyższenie", "${state.elevationGainM.toInt()} m")
+                }
+                state.planCompliancePercent?.let { percent ->
+                    PlanComplianceText(percent, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                 }
             }
 

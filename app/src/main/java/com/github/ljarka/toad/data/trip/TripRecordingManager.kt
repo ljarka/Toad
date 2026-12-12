@@ -47,6 +47,15 @@ class TripRecordingManager @Inject constructor() {
     private val _session = MutableStateFlow(TripSession())
     val session: StateFlow<TripSession> = _session.asStateFlow()
 
+    private val _selectedPlan = MutableStateFlow<PlannedRoute?>(null)
+
+    /** Plan the next/current trip follows (T-017); shown as a dashed overlay, saved as `planned_trip_id`. */
+    val selectedPlan: StateFlow<PlannedRoute?> = _selectedPlan.asStateFlow()
+
+    fun selectPlan(plan: PlannedRoute?) {
+        _selectedPlan.value = plan
+    }
+
     fun start(context: Context) {
         if (_session.value.status == TripStatus.RECORDING || _session.value.status == TripStatus.PAUSED) return
         val tripId = UUID.randomUUID().toString()
@@ -59,9 +68,10 @@ class TripRecordingManager @Inject constructor() {
 
     fun stop(context: Context) = sendCommand(context, TripRecordingService.ACTION_STOP)
 
-    /** Called after the ENDED trip has been handed over to the detail screen. */
+    /** Called after the ENDED trip (and its plan id) has been handed over to the detail screen. */
     fun reset() {
         _session.value = TripSession()
+        _selectedPlan.value = null
     }
 
     internal fun update(transform: (TripSession) -> TripSession) {

@@ -6,7 +6,7 @@
 # (port 5432), e.g. postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
 #
 # Usage:
-#   scripts/db.sh apply                 # idempotent schema repair: 0001 if fresh, then 0002-0006 + policies
+#   scripts/db.sh apply                 # idempotent schema repair: 0001 if fresh, then 0002-0009 + policies
 #   scripts/db.sh query "SQL"           # ad-hoc diagnostics
 #   scripts/db.sh confirm-user EMAIL    # mark a registered account's e-mail confirmed (dev only)
 set -euo pipefail
@@ -33,7 +33,7 @@ case "$cmd" in
     else
       echo "== 0001 skipped (tables exist); ensuring policies below"
     fi
-    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication 0008_photos_for_trip_rpc; do
+    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication 0008_photos_for_trip_rpc 0009_planned_trips; do
       echo "== $m"
       run -f "supabase/migrations/$m.sql"
     done

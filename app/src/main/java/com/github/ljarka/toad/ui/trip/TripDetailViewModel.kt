@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import com.github.ljarka.toad.data.trip.PlannedTripRepository
 import com.github.ljarka.toad.data.trip.TripRepository
 import com.github.ljarka.toad.data.trip.TripRouteUtils
 import com.github.ljarka.toad.data.trip.TripWaypointDao
@@ -22,6 +23,10 @@ data class TripDetailState(
     val durationMillis: Long = 0L,
     val elevationGainM: Double = 0.0,
     val photos: List<MapPhotoDto> = emptyList(),
+    /** Plan the trip followed (T-017), (lat, lon); empty without a plan. */
+    val planPoints: List<Pair<Double, Double>> = emptyList(),
+    /** "Zgodność z planem" percent; null without a plan. */
+    val planCompliancePercent: Int? = null,
     val isSaving: Boolean = false,
     val saved: Boolean = false,
     val errorMessage: String? = null,
@@ -33,9 +38,13 @@ class TripDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val tripWaypointDao: TripWaypointDao,
     private val tripRepository: TripRepository,
+    private val plannedTripRepository: PlannedTripRepository,
 ) : ViewModel() {
 
     val tripId: String = checkNotNull(savedStateHandle["tripId"])
+
+    /** Optional `?planId=` (T-017): the plan selected when the trip was recorded. */
+    private val planId: String? = savedStateHandle.get<String>("planId")?.takeIf { it.isNotBlank() }
 
     private val _state = MutableStateFlow(TripDetailState())
     val state: StateFlow<TripDetailState> = _state.asStateFlow()
@@ -57,6 +66,16 @@ class TripDetailViewModel @Inject constructor(
                     elevationGainM = TripRouteUtils.elevationGainM(waypoints),
                 )
             }
+            val plan = planId?.let { plannedTripRepository.fetchPlan(it).getOrNull() } ?: return@launch
+            _state.update {
+                it.copy(
+                    planPoints = plan.points,
+                    planCompliancePercent = TripRouteUtils.planCompliancePercent(
+                        waypoints.map { w -> w.lat to w.lon },
+                        plan.points,
+                    ),
+                )
+            }
         }
     }
 
@@ -75,7 +94,7 @@ class TripDetailViewModel @Inject constructor(
         if (_state.value.isSaving || _state.value.saved) return
         viewModelScope.launch {
             _state.update { it.copy(isSaving = true, errorMessage = null) }
-            tripRepository.saveTrip(tripId).fold(
+            tripRepository.saveTrip(tripId, plannedTripId = planId).fold(
                 onSuccess = { _state.update { it.copy(isSaving = false, saved = true) } },
                 onFailure = { e ->
                     _state.update {

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
@@ -42,6 +44,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
+import com.github.ljarka.toad.data.trip.PlannedRoute
 import com.github.ljarka.toad.data.trip.TripRouteUtils
 import com.github.ljarka.toad.data.trip.TripSession
 import com.github.ljarka.toad.data.trip.TripStatus
@@ -61,13 +64,29 @@ import org.maplibre.android.style.sources.GeoJsonSource
  */
 @Composable
 fun TripScreen(
-    onTripEnded: (String) -> Unit,
+    onTripEnded: (tripId: String, planId: String?) -> Unit,
     onBack: () -> Unit,
     onAddPhoto: (String) -> Unit = {},
+    onPlanRoute: () -> Unit = {},
     viewModel: TripViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val session by viewModel.session.collectAsState()
+    val selectedPlan by viewModel.selectedPlan.collectAsState()
+    val plans by viewModel.plans.collectAsState()
+    val plansLoading by viewModel.plansLoading.collectAsState()
+
+    // Refresh saved plans on entry and when returning from the plan editor (T-017).
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && viewModel.session.value.status == TripStatus.IDLE) {
+                viewModel.loadPlans()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val waypoints by viewModel.waypoints.collectAsState()
     val photos by viewModel.photos.collectAsState()
     var permissionDenied by remember { mutableStateOf(false) }
@@ -110,7 +129,7 @@ fun TripScreen(
     LaunchedEffect(session.status) {
         if (session.status == TripStatus.ENDED) {
             val tripId = session.tripId
-            if (tripId != null) onTripEnded(tripId)
+            if (tripId != null) onTripEnded(tripId, selectedPlan?.id)
             viewModel.reset()
         }
     }
@@ -120,6 +139,7 @@ fun TripScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -142,6 +162,15 @@ fun TripScreen(
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
                 }
+                TripPlanPicker(
+                    plans = plans,
+                    selected = selectedPlan,
+                    isLoading = plansLoading,
+                    onSelect = viewModel::selectPlan,
+                    onDelete = viewModel::deletePlan,
+                    onNewPlan = onPlanRoute,
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
                 Button(onClick = { startWithPermissionCheck() }) {
                     Text("Rozpocznij wycieczkę")
                 }
@@ -156,6 +185,7 @@ fun TripScreen(
         TripStatus.RECORDING, TripStatus.PAUSED -> {
             ActiveTripContent(
                 session = session,
+                plan = selectedPlan?.points.orEmpty(),
                 waypoints = waypoints,
                 photos = photos,
                 onPause = { viewModel.pause(context) },
@@ -175,6 +205,7 @@ fun TripScreen(
 @Composable
 private fun ActiveTripContent(
     session: TripSession,
+    plan: List<Pair<Double, Double>>,
     waypoints: List<TripWaypointEntity>,
     photos: List<MapPhotoDto>,
     onPause: () -> Unit,
@@ -187,6 +218,7 @@ private fun ActiveTripContent(
     val lifecycleOwner = LocalLifecycleOwner.current
     val isPaused = session.status == TripStatus.PAUSED
     var routeSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+    var planSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var photosSource by remember { mutableStateOf<GeoJsonSource?>(null) }
     var tripMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var cameraInitialized by remember { mutableStateOf(false) }
@@ -233,6 +265,11 @@ private fun ActiveTripContent(
         }
     }
 
+    LaunchedEffect(plan, planSource) {
+        val source = planSource ?: return@LaunchedEffect
+        updatePlannedRoute(source, plan)
+    }
+
     LaunchedEffect(waypoints, routeSource) {
         val source = routeSource ?: return@LaunchedEffect
         updateTripRoute(source, waypoints)
@@ -255,6 +292,8 @@ private fun ActiveTripContent(
 
     Box(modifier = Modifier.fillMaxSize()) {
         ForestMapView(modifier = Modifier.fillMaxSize()) { map, style ->
+            // Plan first so the recorded track draws on top of the dashed plan line.
+            planSource = addPlannedRouteLayer(style).also { updatePlannedRoute(it, plan) }
             routeSource = addTripRouteLayer(style)
             photosSource = addTripPhotosLayer(style)
             tripMap = map
