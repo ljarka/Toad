@@ -1,7 +1,7 @@
 -- Toad initial Supabase schema (ADR 0001, ADR 0005)
 -- Apply via Supabase CLI (`supabase db push`) or paste into the Supabase SQL Editor.
 
-create extension if not exists postgis;
+create extension if not exists postgis with schema extensions;
 
 -- User profiles linked to Supabase Auth
 create table if not exists profiles (
