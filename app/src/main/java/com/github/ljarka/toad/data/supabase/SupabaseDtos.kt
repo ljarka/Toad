@@ -43,7 +43,6 @@ data class FeedPhotoDto(
     val caption: String? = null,
     @SerialName("created_at")
     val createdAt: String? = null,
-    val location: String? = null,
     val profiles: FeedProfileDto? = null,
     val species: FeedSpeciesDto? = null,
 )
@@ -117,6 +116,7 @@ data class MushroomPhotoDto(
     val tripId: String? = null,
     @SerialName("species_id")
     val speciesId: Int? = null,
+    /** Exact point on insert; a DB trigger keeps it owner-only and stores a blurred one here (ADR-0009). */
     val location: String,
     @SerialName("storage_path")
     val storagePath: String,

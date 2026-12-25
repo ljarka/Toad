@@ -17,7 +17,7 @@ class FeedRepository @Inject constructor(
 
     suspend fun fetchPage(offset: Int): List<FeedPhotoDto> =
         supabase.from("mushroom_photos")
-            .select(Columns.raw("*, profiles(username, avatar_url), species(name_pl, edibility)")) {
+            .select(Columns.raw("id, user_id, storage_path, caption, created_at, profiles(username, avatar_url), species(name_pl, edibility)")) {
                 filter { eq("is_public", true) }
                 order("created_at", Order.DESCENDING)
                 range(offset.toLong(), (offset + PAGE_SIZE - 1).toLong())

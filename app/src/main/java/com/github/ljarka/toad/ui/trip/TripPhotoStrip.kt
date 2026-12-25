@@ -19,9 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
 import com.github.ljarka.toad.data.supabase.MapPhotoDto
-import com.github.ljarka.toad.ui.photo.photoPublicUrl
+import com.github.ljarka.toad.ui.photo.photoImageRequest
 
 /** Horizontal scrollable strip of trip photos below the route map (T-015), sorted by taken_at. */
 @Composable
@@ -44,9 +43,7 @@ internal fun TripPhotoStrip(
                 val storagePath = photo.storagePath
                 if (storagePath != null) {
                     SubcomposeAsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(photoPublicUrl(storagePath))
-                            .build(),
+                        model = photoImageRequest(LocalContext.current, storagePath),
                         contentDescription = photo.caption ?: "Zdjęcie grzyba",
                         modifier = Modifier
                             .size(96.dp)

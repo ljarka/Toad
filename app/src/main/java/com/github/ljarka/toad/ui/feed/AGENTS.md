@@ -15,7 +15,7 @@ Calm Forest Sanctuary home feed: daily forest hero image + frosted probability c
 ## Notes
 
 - `FeedScreen` is wired into `MainActivity`'s `AppNavGraph` at route `"home"`.
-- Photos load from the public `mushroom-photos` Supabase Storage path; the 🍄 emoji remains the fallback when loading fails.
+- Photos load from the private `mushroom-photos` bucket via `photoImageRequest` (ADR-0009); the feed never requests `location`; the 🍄 emoji remains the fallback when loading fails.
 - Authenticated users can delete only their own feed photos; deletion removes the original, thumbnail, and database row after confirmation.
 - Realtime subscription silently fails if Supabase URL is a placeholder; feed still shows data from HTTP.
 - Probability uses a fixed default location (Warsaw) until a location service is added.

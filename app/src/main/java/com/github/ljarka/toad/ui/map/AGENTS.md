@@ -9,7 +9,7 @@ Calm Deep Forest community photo map (MapLibre + OpenFreeMap OSM vector tiles, A
 - `ForestMapView.kt` — reusable composable: `MapView` + lifecycle forwarding + OSM style, `onStyleReady(map, style)` callback (used by trip screens); optional `onTouch(MotionEvent)` sees raw touches first (return true to consume; T-017 waypoint drag).
 - `MapViewModel.kt` — `MapUiState` (photos, selectedPin, isLoading, showHeatmap, heatmapPoints); `onViewportChanged` debounced 500 ms; `toggleHeatmap` triggers 3×3 grid probability fetch via `ProbabilityRepository`; `selectPin` / `clearSelection` for bottom sheet.
 - `ProbabilityHeatLayer.kt` — `updateHeatmapLayer` / `removeHeatmapLayer` helpers; GeoJSON source `probability-heatmap` + `HeatmapLayer` with interpolated color ramp (blue→orange→green).
-- `PhotoPinBottomSheet.kt` — `ModalBottomSheet` with photo thumbnail placeholder (🍄), species name, username avatar initial, relative timestamp, caption, and "Pokaż szczegóły" button.
+- `PhotoPinBottomSheet.kt` — `ModalBottomSheet` with photo thumbnail placeholder (🍄), species name, username avatar initial, relative timestamp, caption, approximate-location note (ADR-0009), and "Pokaż szczegóły" button.
 - `CarMarkerOverlay.kt` — car pin (T-014): GeoJSON source `car-source` + `SymbolLayer` `car-pin`
   (icon `ic_car_marker`, 1.5×, allowOverlap); `addCarLayer` / `updateCarSource`.
 

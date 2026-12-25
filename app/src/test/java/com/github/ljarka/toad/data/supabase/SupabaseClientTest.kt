@@ -3,6 +3,7 @@ package com.github.ljarka.toad.data.supabase
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.realtime.realtime
+import io.github.jan.supabase.storage.authenticatedRequest
 import io.github.jan.supabase.storage.storage
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -91,6 +92,11 @@ class SupabaseClientTest {
         assertTrue(uploadedBytes.isNotEmpty())
         val publicUrl = client.storage.from("mushroom-photos").publicUrl("user-1/test.jpg")
         assertTrue(publicUrl.endsWith("/storage/v1/object/public/mushroom-photos/user-1/test.jpg"))
+
+        // Guests load photos from the private bucket with the anon key as the token (ADR-0009).
+        val (token, url) = client.storage.from("mushroom-photos").authenticatedRequest("user-1/test.jpg")
+        assertTrue(url.endsWith("/storage/v1/object/authenticated/mushroom-photos/user-1/test.jpg"))
+        assertEquals("sb_publishable_test", token)
         assertEquals(3, requests.size)
     }
 

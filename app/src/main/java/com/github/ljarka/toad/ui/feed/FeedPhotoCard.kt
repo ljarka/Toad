@@ -26,9 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
 import com.github.ljarka.toad.data.supabase.FeedPhotoDto
-import com.github.ljarka.toad.ui.photo.photoPublicUrl
+import com.github.ljarka.toad.ui.photo.photoImageRequest
 import com.github.ljarka.toad.ui.species.edibilityColor
 import com.github.ljarka.toad.ui.species.edibilityLabel
 import com.github.ljarka.toad.ui.theme.ForestGlassCard
@@ -80,10 +79,7 @@ fun FeedPhotoCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = ToadColors.SoftWhite,
                 )
-                val meta = listOfNotNull(
-                    relativeTime(photo.createdAt).takeIf { it.isNotBlank() },
-                    formatDisplayLocation(photo.location),
-                ).joinToString(" • ")
+                val meta = relativeTime(photo.createdAt)
                 if (meta.isNotEmpty()) {
                     Text(
                         meta,
@@ -112,9 +108,7 @@ fun FeedPhotoCard(
             contentAlignment = Alignment.Center,
         ) {
             SubcomposeAsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(photoPublicUrl(photo.storagePath))
-                    .build(),
+                model = photoImageRequest(LocalContext.current, photo.storagePath),
                 contentDescription = photo.caption ?: "Zdjęcie grzyba",
                 modifier = Modifier.fillMaxWidth(),
                 contentScale = ContentScale.Crop,
@@ -177,14 +171,6 @@ fun FeedPhotoCard(
         }
         }
     }
-}
-
-private val EWKB_HEX_REGEX = Regex("^[0-9a-fA-F]{16,}$")
-
-private fun formatDisplayLocation(raw: String?): String? {
-    val trimmed = raw?.trim().orEmpty()
-    if (trimmed.isEmpty() || EWKB_HEX_REGEX.matches(trimmed)) return null
-    return trimmed
 }
 
 private fun relativeTime(createdAt: String?): String {

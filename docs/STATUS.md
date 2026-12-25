@@ -1,6 +1,6 @@
 # Toad — Project Status
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-25_
 
 ## Task Queue
 
@@ -24,6 +24,7 @@ _Last updated: 2026-12-12_
 | T-016 | Trip history list + detail | done (`1033494`) | Etap 7 |
 | T-017 | Trip planning (pre-trip sketch) | done (`cf9e11f`) | Etap 7 |
 | T-018 | Release setup | done (`00baedd`, `v0.1.0`) | Etap 8 |
+| T-019 | Location and photo file privacy | in-progress (`0011` to be applied) | — |
 
 ## Roadmap
 
@@ -51,3 +52,4 @@ Etap 8 (release)    T-018
 | ADR-0006 | Probability: 5-factor weighted algorithm |
 | ADR-0007 | CI/distribution: GitHub Actions + Obtainium |
 | ADR-0008 | Guest browsing: public read, login required to create |
+| ADR-0009 | Public locations blurred in the DB, photo bucket private |

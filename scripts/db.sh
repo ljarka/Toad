@@ -6,7 +6,7 @@
 # (port 5432), e.g. postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
 #
 # Usage:
-#   scripts/db.sh apply                 # idempotent schema repair: 0001 if fresh, then 0002-0010 + policies
+#   scripts/db.sh apply                 # idempotent schema repair: 0001 if fresh, then 0002-0011 + policies
 #   scripts/db.sh query "SQL"           # ad-hoc diagnostics
 #   scripts/db.sh confirm-user EMAIL    # mark a registered account's e-mail confirmed (dev only)
 set -euo pipefail
@@ -33,7 +33,7 @@ case "$cmd" in
     else
       echo "== 0001 skipped (tables exist); ensuring policies below"
     fi
-    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication 0008_photos_for_trip_rpc 0009_planned_trips 0010_move_postgis_to_extensions; do
+    for m in 0002_auth_trigger 0003_species_sync_and_map_rpc 0004_trip_distance 0005_api_grants 0006_repair_profiles 0007_realtime_publication 0008_photos_for_trip_rpc 0009_planned_trips 0010_move_postgis_to_extensions 0011_private_locations_and_files; do
       echo "== $m"
       run -f "supabase/migrations/$m.sql"
     done
@@ -53,7 +53,7 @@ case "$cmd" in
       create policy mushroom_photos_read_public_or_own on public.mushroom_photos for select using (is_public = true or auth.uid() = user_id);
       drop policy if exists mushroom_photos_own_write on public.mushroom_photos;
       create policy mushroom_photos_own_write on public.mushroom_photos for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-      insert into storage.buckets (id, name, public) values ('mushroom-photos', 'mushroom-photos', true)
+      insert into storage.buckets (id, name, public) values ('mushroom-photos', 'mushroom-photos', false)
         on conflict (id) do nothing;
       drop policy if exists mushroom_photos_storage_owner_upload on storage.objects;
       create policy mushroom_photos_storage_owner_upload on storage.objects for insert
@@ -61,9 +61,7 @@ case "$cmd" in
       drop policy if exists mushroom_photos_storage_owner_delete on storage.objects;
       create policy mushroom_photos_storage_owner_delete on storage.objects for delete
         using (bucket_id = 'mushroom-photos' and auth.uid()::text = (storage.foldername(name))[1]);
-      drop policy if exists mushroom_photos_storage_public_read on storage.objects;
-      create policy mushroom_photos_storage_public_read on storage.objects for select
-        using (bucket_id = 'mushroom-photos');
+      -- Storage read policy: 0011.
 SQL
     echo "== verify"
     run -c "select
