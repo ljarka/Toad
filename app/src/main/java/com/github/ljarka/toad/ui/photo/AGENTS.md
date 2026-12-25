@@ -12,8 +12,8 @@ Photo upload with GPS + species tag (T-009). Login-gated via `requireLogin("phot
 - `PhotoUploadViewModel.kt` — form state, last-known location via `LocationManager`, species FTS search,
   upload via `PhotoRepository` (resize 1920/400, strip EXIF per ADR-0005). With `tripId` (SavedStateHandle,
   T-015): `TripRepository.ensureTrip` before insert (FK), `is_public = false` (inherits trip privacy).
-- `PhotoUrls.kt` — shared `photoPublicUrl(storagePath)` (public Storage URL, URL-encoded segments);
-  used by feed cards and trip photo strip/sheet.
+- `PhotoImages.kt` — shared `photoImageRequest(context, storagePath)`: authenticated Coil request to the
+  private bucket (ADR-0009, loader set up in `ToadApp`); used by feed cards and trip photo strip/sheet.
 
 ## Notes
 

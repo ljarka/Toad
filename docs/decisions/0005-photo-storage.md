@@ -1,6 +1,6 @@
 # 0005 — Photo storage: Supabase Storage
 
-Status: Accepted · Date: 2026-11-10
+Status: Accepted; bucket access superseded by [0009](0009-location-and-photo-privacy.md) · Date: 2026-11-10
 
 ## Decision
 

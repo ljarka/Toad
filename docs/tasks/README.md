@@ -31,6 +31,7 @@ Tasks in priority order. Take the first `ready` task without an owner request.
 | [T-016](T-016-trip-history.md) | Trip history list + detail | `done` (`1033494`) | Etap 7 |
 | [T-017](T-017-trip-planning.md) | Trip planning UX (pre-trip route sketch) | `done` (`cf9e11f`) | Etap 7 |
 | [T-018](T-018-release.md) | Release: signing + Obtainium | `done` (`00baedd`, `v0.1.0`) | Etap 8 |
+| [T-019](T-019-location-privacy.md) | Hide exact find locations and private photo files | `in-progress` (`0011` to be applied by owner) | — |
 
 **No `ready` task.** All planned stages (Etap 0–8) are done. The owner picks the next direction;
 candidate ideas, not yet specified: offline map tiles for the forest (no signal), "good mushroom day"

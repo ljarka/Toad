@@ -306,6 +306,15 @@ fun PhotoUploadScreen(
                         onCheckedChange = viewModel::onIsPublicChange,
                     )
                 }
+                Text(
+                    if (state.isPublic) {
+                        "Dokładne miejsce widzisz tylko Ty. Inni zobaczą przybliżoną okolicę (ok. 20 × 20 km)."
+                    } else {
+                        "Zdjęcie i miejsce widzisz tylko Ty."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             Button(

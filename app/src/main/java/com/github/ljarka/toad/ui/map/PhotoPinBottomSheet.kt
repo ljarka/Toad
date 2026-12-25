@@ -92,6 +92,12 @@ fun PhotoPinBottomSheet(pin: SelectedPin, onDismiss: () -> Unit) {
                 )
             }
 
+            Text(
+                "Miejsca cudzych znalezisk są przybliżone (ok. 20 × 20 km).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             Spacer(Modifier.height(4.dp))
 
             Button(
