@@ -80,11 +80,9 @@ supabase/
 
 ## Releasing (Obtainium)
 
-Push a version tag; the [release workflow](.github/workflows/release.yml) builds a signed APK and publishes it as a GitHub release:
+Change the number in [VERSION](VERSION) (e.g. `0.10.0`) and merge it to `main`. The [release workflow](.github/workflows/release.yml) builds a signed APK, then creates the tag and the GitHub release. Do not push tags or create releases by hand.
 
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
+If the build failed, merge the fix and run the workflow again: Actions → Release → Run workflow. A version that is already released is skipped.
 
 One-time setup: create a signing key and store it as repository secrets. **Keep the keystore and passwords safe**: updates must be signed with the same key.
 

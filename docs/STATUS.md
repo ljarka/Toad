@@ -53,3 +53,4 @@ Etap 8 (release)    T-018
 | ADR-0007 | CI/distribution: GitHub Actions + Obtainium |
 | ADR-0008 | Guest browsing: public read, login required to create |
 | ADR-0009 | Public locations blurred in the DB, photo bucket private |
+| ADR-0010 | Release by merging a `VERSION` change; GitHub creates the tag |
