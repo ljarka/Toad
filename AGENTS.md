@@ -60,6 +60,11 @@ Do not load the whole project. `AGENTS.md` tells you what to read.
 - [ ] New decision → ADR; entry in `docs/history.md`.
 - [ ] Task queue updated: task `done` with commit hash, next task specified.
 
+## Releasing
+
+Change `VERSION` and merge to `main`; GitHub builds the APK and creates the tag and release
+([0010](docs/decisions/0010-release-from-version-file.md)). Never push `v*` tags by hand.
+
 ## Environment
 
 - JDK 21, Android SDK, `local.properties` with `sdk.dir` (gitignored).

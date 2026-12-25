@@ -35,7 +35,7 @@ android {
         applicationId = "com.github.ljarka.toad"
         minSdk = 26
         targetSdk = 35
-        // Set by the release workflow from the git tag; local builds are 1 / "dev".
+        // Set by the release workflow from the VERSION file; local builds are 1 / "dev".
         versionCode = System.getenv("TOAD_VERSION_CODE")?.toInt() ?: 1
         versionName = System.getenv("TOAD_VERSION_NAME") ?: "dev"
 

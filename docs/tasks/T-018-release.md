@@ -88,8 +88,8 @@ jobs:
 
 ### Release process (agent-triggered)
 1. Merge PR to `main`
-2. `git tag v1.x.x && git push --tags`
-3. GitHub Actions builds and publishes
+2. Change `VERSION` in that PR or a separate one ([ADR 0010](../decisions/0010-release-from-version-file.md); replaces pushing a tag)
+3. GitHub Actions builds, tags and publishes
 4. Obtainium detects new release and notifies user
 
 ## Acceptance criteria

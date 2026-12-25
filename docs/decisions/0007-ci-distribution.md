@@ -1,6 +1,6 @@
 # 0007 — CI and distribution: GitHub Actions + Obtainium
 
-Status: Accepted · Date: 2026-11-10
+Status: Accepted · Date: 2026-11-10 · Release trigger superseded by [0010](0010-release-from-version-file.md)
 
 ## Decision
 

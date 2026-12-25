@@ -11,3 +11,4 @@
 | [0007](0007-ci-distribution.md) | CI: GitHub Actions + Obtainium distribution | Accepted |
 | [0008](0008-guest-browsing.md) | Guest browsing: public read, login required to create | Accepted |
 | [0009](0009-location-and-photo-privacy.md) | Blurred public locations, private photo bucket | Accepted |
+| [0010](0010-release-from-version-file.md) | Release by merging a `VERSION` change | Accepted |

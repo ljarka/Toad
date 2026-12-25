@@ -12,7 +12,7 @@
 
 ## Rollout (owner)
 
-1. Merge, tag a release, update the app on every phone.
+1. Merge, release (`VERSION`, [ADR 0010](../decisions/0010-release-from-version-file.md)), update the app on every phone.
 2. `./scripts/db.sh apply`.
 3. Check: a guest sees feed photos; `select count(*) from photo_locations` equals the photo count.
 
