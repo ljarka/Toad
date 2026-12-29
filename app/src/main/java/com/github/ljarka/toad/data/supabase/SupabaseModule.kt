@@ -14,6 +14,7 @@ import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.coil.Coil3Integration
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
@@ -64,6 +65,9 @@ object SupabaseModule {
             supabaseUrl = supabaseUrl,
             supabaseKey = supabaseKey,
         ) {
+            if (minimalSettings) {
+                defaultLogLevel = LogLevel.NONE
+            }
             httpEngine = engine
             install(Auth) {
                 if (minimalSettings) {
@@ -71,6 +75,7 @@ object SupabaseModule {
                     codeVerifierCache = MemoryCodeVerifierCache()
                     autoLoadFromStorage = false
                     alwaysAutoRefresh = false
+                    enableLifecycleCallbacks = false
                 }
             }
             install(Postgrest)
