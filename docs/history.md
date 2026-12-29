@@ -2,6 +2,7 @@
 
 | Date | Task | Description |
 |---|---|---|
+| 2026-12-29 | — | Review polish: scoped `contents: write` to the `release` job in `.github/workflows/release.yml`, guarded against colliding draft releases in `scripts/release-version.sh`, and cleared Coil memory/disk caches on `AuthRepository.signOut()` via `ImageCacheCleaner` (unit-tested) |
 | 2026-12-25 | T-018 | Releases without a local machine: merging a `VERSION` change builds the APK and creates the tag and release (ADR 0010); first use: `v0.9.0` |
 | 2026-12-25 | T-019 | Privacy: `0011` keeps exact find locations owner-only (`photo_locations`), blurs the public ones to a ~22 × 20 km cell and makes the photo bucket private; app loads images with authenticated requests. Migration tested on local Postgres/PostGIS, not yet applied to production (ADR 0009) |
 | 2026-12-22 | — | Supabase advisory `rls_disabled_in_public` on PostGIS `spatial_ref_sys`: applied `0010_move_postgis_to_extensions.sql` (drop without CASCADE + re-create in `extensions`, geography columns held as hex EWKB, one transaction, checksum assert). All geography values identical to the pre-move dump; no table or view without RLS left in `public`. `0001` now creates PostGIS `with schema extensions` |

@@ -1,9 +1,12 @@
 package com.github.ljarka.toad.data.supabase
 
+import android.content.Context
+import coil3.SingletonImageLoader
 import com.github.ljarka.toad.BuildConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
@@ -18,6 +21,8 @@ import io.github.jan.supabase.storage.resumable.MemoryResumableCache
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Hilt module and factory for the Supabase client (ADR 0001, ADR 0005, T-001).
@@ -35,6 +40,19 @@ object SupabaseModule {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_ANON_KEY,
         )
+
+    @Provides
+    @Singleton
+    fun provideImageCacheCleaner(
+        @ApplicationContext context: Context,
+    ): ImageCacheCleaner =
+        ImageCacheCleaner {
+            val imageLoader = SingletonImageLoader.get(context)
+            imageLoader.memoryCache?.clear()
+            withContext(Dispatchers.IO) {
+                imageLoader.diskCache?.clear()
+            }
+        }
 
     fun createToadSupabaseClient(
         supabaseUrl: String,

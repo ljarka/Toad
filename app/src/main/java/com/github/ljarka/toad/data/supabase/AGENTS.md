@@ -4,10 +4,10 @@ Supabase Android SDK (`supabase-kt` 3.9.0) integration ([ADR 0001](../../../../.
 
 ## Files
 
-- `SupabaseModule.kt` — Hilt `@Singleton` binding and `createToadSupabaseClient(...)` factory installing `Auth`, `Postgrest`, `Storage`, and `Realtime` on `OkHttp.create()`.
+- `SupabaseModule.kt` — Hilt `@Singleton` bindings for `SupabaseClient` (`createToadSupabaseClient(...)` installing `Auth`, `Postgrest`, `Storage`, `Realtime`, and `Coil3Integration` on `OkHttp.create()`) and `ImageCacheCleaner` (clears Coil memory + disk caches).
 - `SupabaseDtos.kt` — `ProfileDto`, `MushroomPhotoDto` (table DTO), and `MapPhotoDto` (RPC result for `photos_in_bbox`, T-010).
 - `MapRepository.kt` — `fetchPhotosInBbox(swLon, swLat, neLon, neLat)` → calls `photos_in_bbox` Supabase RPC; uses `BboxRequest` serializable class as parameter.
-- `AuthRepository.kt` — Email/password sign-in, sign-up (username uniqueness check; returns `SignUpOutcome.ConfirmationRequired` when "Confirm email" leaves no session — the `profiles` row then comes only from the `on_auth_user_created` trigger, never a client write as `anon`), sign-out, `AuthErrorCode`-based error mapping, reactive `sessionState`, and `AuthValidator`.
+- `AuthRepository.kt` — Email/password sign-in, sign-up (username uniqueness check; returns `SignUpOutcome.ConfirmationRequired` when "Confirm email" leaves no session — the `profiles` row then comes only from the `on_auth_user_created` trigger, never a client write as `anon`), sign-out (evicts Coil memory/disk cache via `ImageCacheCleaner`), `AuthErrorCode`-based error mapping, reactive `sessionState`, and `AuthValidator`.
 - `ProfileRepository.kt` — Loads `UserProfile` (`profiles` row + `trips` and `mushroom_photos` counts).
 
 ## Location privacy (ADR-0009)

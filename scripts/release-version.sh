@@ -13,11 +13,17 @@ version=$(cat VERSION)
 tag="v$version"
 
 # Listing (instead of fetching one release) keeps "not found" apart from an API failure.
-releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name')
-if grep -qxF "$tag" <<< "$releases"; then
+# Drafts are only returned when GH_TOKEN has contents: write; if visible, fail early instead of
+# ignoring a draft and colliding later in `gh release create`.
+releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+  --jq '.[] | "\(if .draft then "draft" else "published" end)\t\(.tag_name // "")"')
+if grep -qxF $'published\t'"$tag" <<< "$releases"; then
   echo "::notice::$tag is already released, nothing to do." >&2
   printf 'tag=%s\npublish=false\n' "$tag"
   exit 0
+fi
+if grep -qxF $'draft\t'"$tag" <<< "$releases"; then
+  fail "Draft release for $tag already exists. Delete or publish it, or raise VERSION."
 fi
 
 # Exact ref first, then the commit behind an annotated tag (^{}), which wins when present.

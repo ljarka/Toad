@@ -210,4 +210,78 @@ class AuthRepositoryTest {
         val result = repo.signUp("anna@example.com", "secret123", "kania")
         assertEquals(AuthFailure.EmailTaken, result.exceptionOrNull())
     }
+
+    @Test
+    fun `signOut clears image cache on success`() = runBlocking {
+        var cleared = 0
+        val mockEngine = MockEngine { request ->
+            when {
+                request.url.encodedPath.endsWith("/auth/v1/logout") ->
+                    respond(content = "", status = HttpStatusCode.NoContent)
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val client = SupabaseModule.createToadSupabaseClient(
+            supabaseUrl = "https://example.supabase.co",
+            supabaseKey = "sb_publishable_test",
+            engine = mockEngine,
+            minimalSettings = true,
+        )
+        val repo = AuthRepository(client, imageCacheCleaner = { cleared++ })
+
+        val result = repo.signOut()
+        assertTrue(result.isSuccess)
+        assertEquals(1, cleared)
+    }
+
+    @Test
+    fun `signOut still succeeds when image cache cleaner throws`() = runBlocking {
+        val mockEngine = MockEngine { request ->
+            when {
+                request.url.encodedPath.endsWith("/auth/v1/logout") ->
+                    respond(content = "", status = HttpStatusCode.NoContent)
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val client = SupabaseModule.createToadSupabaseClient(
+            supabaseUrl = "https://example.supabase.co",
+            supabaseKey = "sb_publishable_test",
+            engine = mockEngine,
+            minimalSettings = true,
+        )
+        val repo = AuthRepository(client, imageCacheCleaner = { throw IOException("disk full") })
+
+        val result = repo.signOut()
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `signOut does not clear image cache when sign-out fails`() = runBlocking {
+        var cleared = 0
+        val mockEngine = MockEngine { request ->
+            when {
+                request.url.encodedPath.endsWith("/auth/v1/token") -> respond(
+                    content = """{"access_token":"tok","token_type":"bearer","expires_in":3600,"refresh_token":"ref","user":{"id":"u-1","aud":"authenticated","email":"anna@example.com"}}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                )
+                request.url.encodedPath.endsWith("/auth/v1/logout") ->
+                    throw IOException("Network unreachable")
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val client = SupabaseModule.createToadSupabaseClient(
+            supabaseUrl = "https://example.supabase.co",
+            supabaseKey = "sb_publishable_test",
+            engine = mockEngine,
+            minimalSettings = true,
+        )
+        val repo = AuthRepository(client, imageCacheCleaner = { cleared++ })
+        assertTrue(repo.signIn("anna@example.com", "secret123").isSuccess)
+
+        val result = repo.signOut()
+        assertTrue(result.isFailure)
+        assertEquals(AuthFailure.NetworkError, result.exceptionOrNull())
+        assertEquals(0, cleared)
+    }
 }

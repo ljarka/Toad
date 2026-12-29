@@ -13,6 +13,7 @@ import io.github.jan.supabase.postgrest.from
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
@@ -65,9 +66,15 @@ object AuthValidator {
     }
 }
 
+/** Evicts cached private photos (e.g. Coil memory and disk caches) on sign-out. */
+fun interface ImageCacheCleaner {
+    suspend fun clear()
+}
+
 @Singleton
 class AuthRepository @Inject constructor(
     private val supabase: SupabaseClient,
+    private val imageCacheCleaner: ImageCacheCleaner = ImageCacheCleaner {},
 ) {
     val sessionState: Flow<AuthSessionState> =
         supabase.auth.sessionStatus.map { status ->
@@ -149,8 +156,20 @@ class AuthRepository @Inject constructor(
         runCatching {
             supabase.auth.signOut()
         }.fold(
-            onSuccess = { Result.success(Unit) },
-            onFailure = { Result.failure(mapError(it)) },
+            onSuccess = {
+                try {
+                    imageCacheCleaner.clear()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    // Best-effort cache eviction; sign-out already succeeded.
+                }
+                Result.success(Unit)
+            },
+            onFailure = {
+                if (it is CancellationException) throw it
+                Result.failure(mapError(it))
+            },
         )
 
     internal fun mapError(error: Throwable): AuthFailure =
