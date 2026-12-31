@@ -1,29 +1,29 @@
 # Toad
 
-Spokojna aplikacja Android dla grzybiarzy i miłośników lasu — w klimacie wyciszenia (*Shinrin-yoku*). Łączy codzienne sceny leśne, mapę lasów i znalezisk, nagrywanie tras GPS, offline'owy atlas grzybów oraz silnik prawdopodobieństwa wysypu oparty o dane pogodowe.
+A calm Android app for mushroom hunters and forest lovers, in the quiet spirit of *Shinrin-yoku* (forest bathing). It brings together daily forest scenes, a map of forests and finds, GPS route recording, an offline mushroom atlas, and an engine that estimates the chance of mushrooms from weather data.
 
 ## Screenshots
 
-| Las (Ekran główny) | Wyciszenie w lesie | Atlas Lasu | Mapa leśna |
+| Forest (Home) | Quiet time in the forest | Forest Atlas | Forest map |
 | :---: | :---: | :---: | :---: |
-| ![Las](docs/screenshots/home.png) | ![Wyciszenie w lesie](docs/screenshots/ambience.png) | ![Atlas Lasu](docs/screenshots/atlas.png) | ![Mapa leśna](docs/screenshots/map.png) |
+| ![Forest](docs/screenshots/home.png) | ![Quiet time in the forest](docs/screenshots/ambience.png) | ![Forest Atlas](docs/screenshots/atlas.png) | ![Forest map](docs/screenshots/map.png) |
 
 ## Vision
 
-Toad łączy spokojny charakter aplikacji mindfulness z praktycznymi narzędziami terenowymi:
-- **codzienny las** — ekran główny otwiera się zdjęciem lasu zmieniającym się każdego dnia, z bezpośrednim wejściem w pełnoekranowe filmy z lasu i dźwięki natury,
-- **co teraz rośnie** — sezonowe gatunki i wskaźnik warunków grzybowych na podstawie historii opadów i temperatury,
-- **mapa i trasy GPS** — ciemnozielona mapa wektorowa (MapLibre + OpenStreetMap), nagrywanie spaceru, lokalizator auta i znaleziska społeczności,
-- **atlas grzybów offline** — 25 gatunków ze zdjęciami, kalendarzem sezonowości, ostrzeżeniami o toksyczności i listą podobnych gatunków.
+Toad combines the calm of a mindfulness app with practical tools for the field:
+- **a forest for every day** — the home screen opens with a forest photo that changes daily and leads straight to full-screen forest videos and nature sounds,
+- **what is growing now** — species in season and an indicator of mushroom conditions based on past rainfall and temperature,
+- **map and GPS routes** — a dark green vector map (MapLibre + OpenStreetMap), walk recording, a car locator and finds from the community,
+- **offline mushroom atlas** — 25 species with photos, a season calendar, toxicity warnings and a list of similar species.
 
 ## Features
 
-- **Las (Home)** — codziennie zmieniające się zdjęcie lasu, półprzezroczysta karta warunków grzybowych, karuzela gatunków w sezonie oraz *Wieści ze ściółki* ze zdjęciami społeczności.
-- **Wyciszenie w lesie** — 10 pełnoekranowych, pionowych pętli wideo (mgła, deszcz, strumień, wodospad, buczyna, poranek, bór, las po deszczu, ścieżka, zmierzch) oraz 4 offline'owe dźwięki natury (*Las*, *Deszcz*, *Strumień*, *Wodospad*).
-- **Atlas Lasu** — katalog 25 gatunków z prawdziwymi zdjęciami offline, wyszukiwarką pełnotekstową (Room FTS4), szybkimi filtrami i sekcją podobnych gatunków.
-- **Mapa leśna** — wektorowy styl leśny na kafelkach OpenFreeMap (MapLibre + OSM), klastry znalezisk, heatmapa prawdopodobieństwa i marker zaparkowanego samochodu.
-- **Wyprawy GPS** — nagrywanie śladu trasy, dodawanie zdjęć z lokalizacją oraz zapis historii wyjść.
-- **Konto** — przeglądanie bez logowania (*browse-first*), logowanie na żądanie przy publikowaniu zdjęć i zapisie tras (Supabase Auth).
+- **Forest (Home, *Las*)** — a forest photo that changes daily, a translucent card with mushroom conditions, a carousel of species in season, and *Wieści ze ściółki* ("News from the forest floor") with photos from the community.
+- **Quiet time in the forest (*Wyciszenie w lesie*)** — 10 full-screen vertical video loops (mist, rain, stream, waterfall, beech wood, morning, pine forest, forest after rain, path, dusk) and 4 offline nature sounds (forest, rain, stream, waterfall).
+- **Forest Atlas (*Atlas Lasu*)** — a catalog of 25 species with real photos available offline, full-text search (Room FTS4), quick filters and a section on similar species.
+- **Forest map (*Mapa leśna*)** — a vector forest style on OpenFreeMap tiles (MapLibre + OSM), clusters of finds, a probability heatmap and a marker for the parked car.
+- **GPS trips (*Wyprawy*)** — route recording, photos with location, and a history of past trips.
+- **Account (*Konto*)** — browse first, without logging in; login is requested only when publishing photos or saving routes (Supabase Auth).
 
 ## Architecture
 
@@ -34,49 +34,49 @@ app/src/main/java/com/github/ljarka/toad/
   ToadApp.kt                  Hilt entry point (@HiltAndroidApp)
   MainActivity.kt             Compose host & navigation (@AndroidEntryPoint)
   ui/
-    theme/                    Paleta Calm Deep Forest, typografia i komponenty bazowe
-    feed/                     Ekran główny: codzienny las, warunki, sezon, feed społeczności
-    ambience/                 Pełnoekranowe filmy z lasu + dźwięki natury (Media3 ExoPlayer)
-    map/                      Mapa leśna + klastry + heatmapa + marker auta (MapLibre)
-    species/                  Atlas Lasu i szczegóły gatunków offline (Room + FTS4)
-    trip/                     Nagrywanie trasy GPS i zdjęcia z wyprawy
-    auth/                     Logowanie, rejestracja, profil (Supabase Auth)
+    theme/                    Calm Deep Forest palette, typography and base components
+    feed/                     Home: daily forest, conditions, season, community feed
+    ambience/                 Full-screen forest videos + nature sounds (Media3 ExoPlayer)
+    map/                      Forest map + clusters + heatmap + car marker (MapLibre)
+    species/                  Forest Atlas and species details, offline (Room + FTS4)
+    trip/                     GPS route recording and trip photos
+    auth/                     Login, registration, profile (Supabase Auth)
   data/
-    forest/                   Katalog 10 scen leśnych (zdjęcia, filmy, dźwięki offline)
-    supabase/                 Klient Supabase (Auth, Postgrest, Storage, Realtime)
-    weather/                  Klient Open-Meteo (v1/archive + v1/forecast) i cache
-    probability/              Silnik prawdopodobieństwa występowania grzybów (na urządzeniu)
+    forest/                   Catalog of 10 forest scenes (photos, videos, offline sounds)
+    supabase/                 Supabase client (Auth, Postgrest, Storage, Realtime)
+    weather/                  Open-Meteo client (v1/archive + v1/forecast) and cache
+    probability/              Mushroom probability engine (on the device)
 supabase/
-  migrations/                 Schemat PostgreSQL/PostGIS, tabele, indeksy GiST i polityki RLS
+  migrations/                 PostgreSQL/PostGIS schema, tables, GiST indexes and RLS policies
 ```
 
 ## Supabase setup
 
-1. Utwórz projekt na [supabase.com](https://supabase.com) (darmowy plan).
-2. Wgraj schemat bazy danych z [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) (albo użyj `./scripts/db.sh apply`).
-3. Dodaj dane dostępowe projektu do `local.properties` (plik ignorowany przez Git):
+1. Create a project at [supabase.com](https://supabase.com) (free plan).
+2. Load the database schema from [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) (or use `./scripts/db.sh apply`).
+3. Add the project credentials to `local.properties` (ignored by Git):
    ```properties
-   supabase.url=https://twoj-projekt.supabase.co
+   supabase.url=https://your-project.supabase.co
    supabase.anon_key=eyJ...
    ```
 
 ## Quick start
 
 ```bash
-# Weryfikacja (lint + testy jednostkowe + testy screenshotów Paparazzi + assembleDebug)
+# Verification (lint + unit tests + Paparazzi screenshot tests + assembleDebug)
 ./scripts/verify.sh
 
-# Instalacja na podłączonym telefonie / emulatorze
+# Install on a connected phone or emulator
 ./gradlew :app:installDebug
 ```
 
 ## Documentation
 
-- [AGENTS.md](AGENTS.md) — zasady, mapa modułów, gdzie co jest
-- [docs/tasks/](docs/tasks/README.md) — kolejka zadań
-- [docs/decisions/](docs/decisions/README.md) — decyzje architektoniczne (ADR)
-- [docs/ASSETS-LICENSE.md](docs/ASSETS-LICENSE.md) — źródła i licencje filmów oraz zdjęć grzybów
-- [docs/history.md](docs/history.md) — co było robione
+- [AGENTS.md](AGENTS.md) — rules, module map, where things are
+- [docs/tasks/](docs/tasks/README.md) — task queue
+- [docs/decisions/](docs/decisions/README.md) — architecture decisions (ADRs)
+- [docs/ASSETS-LICENSE.md](docs/ASSETS-LICENSE.md) — sources and licenses of the videos and mushroom photos
+- [docs/history.md](docs/history.md) — what was done when
 
 ## Releasing (Obtainium)
 
